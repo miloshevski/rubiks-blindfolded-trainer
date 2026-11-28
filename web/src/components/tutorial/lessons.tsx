@@ -176,7 +176,7 @@ export const LESSONS: readonly Lesson[] = [
                  finished="Solved. Two cycles, six targets: each loop was written down until it returned to the piece it started with." />
         <H>Flipped edges and twisted corners</H>
         <P>A piece can be in the right place but turned the wrong way: a <b className="text-ink">flipped edge</b>, or a <b className="text-ink">twisted corner</b>. It still needs fixing, and it is traced as a tiny cycle of two letters: write one sticker of the piece, then another sticker of the same piece.</P>
-        <P>In this example the last edge pair and the last corner pair are exactly that. They are marked in yellow, and the memo summary names them.</P>
+        <P>In this example the last edge pair and the last corner pair are exactly that. Each one is underlined in a colour of its own, like any other cycle, and the memo summary names them.</P>
         <ExampleMemo cube={d.flips} />
         <P>Here are two flipped edges on a cube. The pieces are in the right places, only turned the wrong way, so each swap trades a piece with its own other sticker:</P>
         <AlgDemo kind="edge" scramble={FLIP_EDGES_SCRAMBLE} title="Flipped edges"
@@ -189,7 +189,7 @@ export const LESSONS: readonly Lesson[] = [
                  step={(l, n) => n === 1 ? `Write ${l}, one sticker of the twisted corner.` : `Then ${l}, another sticker of it: that closes the pair and untwists the corner.`}
                  finished="Solved. A twisted corner is traced as a two-letter cycle, just like a flipped edge." />
         <Note title="Where to practise this">
-          <a className={link} href={solveHref(FLIP_SCRAMBLE)}>Open this scramble on the Solve page</a>, find the yellow pairs, and look at their algorithms in the solution list.
+          <a className={link} href={solveHref(FLIP_SCRAMBLE)}>Open this scramble on the Solve page</a>, find the last pair of edges and the last pair of corners, and look at their algorithms in the solution list.
         </Note>
       </>
     ),

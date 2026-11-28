@@ -5,8 +5,8 @@ import { Pill } from '../ui/text';
 
 const LETTERS = 'flex flex-wrap gap-x-3.5 gap-y-1 font-mono text-[22px] leading-[30px] font-medium tracking-[.06em]';
 
-// Each cycle gets its own underline colour (they repeat after four); a flipped edge or twisted
-// corner is yellow instead, since it is not a cycle between pieces.
+// Each cycle gets its own underline colour (they repeat after four). A flipped edge or twisted
+// corner is a tiny cycle of its own, so it takes the next colour too: two in a row never match.
 const CYCLE_COLOR = ['border-face-b', 'border-face-f', 'border-face-l', 'border-face-r'];
 
 /** Per letter: its cycle's colour classes. */
@@ -14,7 +14,7 @@ function letterColors(cycles: MemoCycle[]): string[] {
   const out: string[] = [];
   let n = 0;
   for (const c of cycles) {
-    const cls = c.kind === 'flip' ? 'border-accent text-accent' : CYCLE_COLOR[n++ % CYCLE_COLOR.length];
+    const cls = CYCLE_COLOR[n++ % CYCLE_COLOR.length];
     for (let i = 0; i < c.size; i++) out.push(cls);
   }
   return out;
@@ -78,11 +78,7 @@ function Legend() {
         <span aria-hidden className="flex gap-0.5">
           {CYCLE_COLOR.map(c => <i key={c} className={cn('block h-0 w-3 border-b-2', c)} />)}
         </span>
-        one colour per cycle
-      </li>
-      <li className="flex items-center gap-1.5">
-        <i aria-hidden className="block h-0 w-3 border-b-2 border-accent" />
-        <span className="text-accent">flipped edge / twisted corner</span>
+        one colour per cycle; a flipped edge or twisted corner is a cycle of its own
       </li>
       <li className="flex items-center gap-1.5">
         <i aria-hidden className="block h-0 w-3 border-b-[1.5px] border-dotted border-ink-3" />
