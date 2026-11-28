@@ -14,10 +14,11 @@ async function getJson<T>(path: string, params?: Record<string, string>): Promis
   }
 }
 
-/** A scramble and its full solution. An empty scramble asks the server for a random one. */
-export function fetchCube(scramble: string, parity: ParityAlg) {
+/** A scramble and its full solution. An empty scramble asks the server for a random one, with `level` cycles if given. */
+export function fetchCube(scramble: string, parity: ParityAlg, level = '') {
   const params: Record<string, string> = { parity };
   if (scramble) params.scramble = scramble;
+  else if (level) params.level = level;
   return getJson<CubeData>('/api/cube', params);
 }
 

@@ -33,11 +33,40 @@ UNREACHABLE = ("this cube cannot be solved: a single edge is flipped, a single c
                "or two pieces are swapped. Check the colours you painted")
 
 
-def build_payload(scramble=None, seed=None, parity=DEFAULT_PARITY):
-    """Everything the page needs for one scramble.  Raises ValueError on bad input."""
+MAX_LEVEL = 5          # "5 or more cycles" is the top level
+MAX_TRIES = 5000       # random scrambles tried for a level (the rarest level is found in about 35)
+
+
+def cycle_breaks(solution):
+    """How many cycles the memo has besides the loop through each buffer: extra cycles, flipped
+    edges and twisted corners, edges and corners together."""
+    return sum(1 for _, kind in solution.edge_groups + solution.corner_groups if kind != "buffer")
+
+
+def level_scramble(level, rng, parity=DEFAULT_PARITY):
+    """A random scramble with exactly ``level`` cycle breaks (``MAX_LEVEL``: that many or more), found by
+    trying random scrambles until one fits.  0 means each of edges and corners is a single loop, no flips."""
+    for _ in range(MAX_TRIES):
+        scramble = random_scramble(rng=rng)
+        breaks = cycle_breaks(solve(apply_alg(solved_state(), scramble), parity_number=parity))
+        if breaks == level or (level == MAX_LEVEL and breaks > level):
+            return scramble
+    raise ValueError("could not find a scramble with that many cycles; try again")
+
+
+def _check_level(level):
+    if level is not None and not 0 <= level <= MAX_LEVEL:
+        raise ValueError(f"level must be between 0 and {MAX_LEVEL}")
+
+
+def build_payload(scramble=None, seed=None, parity=DEFAULT_PARITY, level=None):
+    """Everything the page needs for one scramble.  Raises ValueError on bad input.
+    ``level`` only applies to a random scramble (no ``scramble`` given): see ``level_scramble``."""
     _check_parity(parity)
+    _check_level(level)
     if not scramble or not scramble.strip():
-        scramble = random_scramble(rng=random.Random(seed))
+        rng = random.Random(seed)
+        scramble = random_scramble(rng=rng) if level is None else level_scramble(level, rng, parity)
     scramble = _clean(scramble)
     state = scramble_state(scramble)
     solution = solve(state, parity_number=parity)
@@ -193,9 +222,9 @@ def _api_demo(first):
 
 
 def _api_cube(first):
-    seed = first("seed")
+    seed, level = first("seed"), first("level")
     return build_payload(first("scramble", None), int(seed) if seed else None,
-                         int(first("parity", DEFAULT_PARITY)))
+                         int(first("parity", DEFAULT_PARITY)), int(level) if level else None)
 
 
 def _api_check(first):

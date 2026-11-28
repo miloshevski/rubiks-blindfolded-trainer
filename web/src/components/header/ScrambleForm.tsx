@@ -4,6 +4,7 @@ import { isPainted, scrambleLabel } from '../../lib/paint';
 import { shareUrl } from '../../lib/scrambleCode';
 import { iconStar } from '../ui/icons';
 import { IconButton } from '../ui/IconButton';
+import { cn } from '../../lib/cn';
 import { FIELD } from '../ui/text';
 
 interface Props {
@@ -12,6 +13,9 @@ interface Props {
   invalid: boolean;
   onApply: () => void;
   onRandom: () => void;
+  /** Cycles wanted in a random scramble: '' (any) or '0'-'5'. */
+  level: string;
+  onLevel: (level: string) => void;
   /** The scramble that is loaded, which Share links to. */
   loaded: string | null;
   /** The loaded scramble is saved in the favorites. */
@@ -22,9 +26,15 @@ interface Props {
   onPaint: () => void;
 }
 
+/** Random scrambles by how many cycle breaks their memo has: a new cycle started after the one through the buffer,
+ *  or a flipped edge / twisted corner (each is a break too), edges and corners together. "No breaks" is the easiest. */
+const LEVELS: readonly (readonly [string, string])[] = [
+  ['', 'Breaks: any'], ['0', 'No breaks'], ['1', '1 break'], ['2', '2 breaks'], ['3', '3 breaks'], ['4', '4 breaks'], ['5', '5+ breaks'],
+];
+
 /** Scramble box (wraps and grows on phones and touch screens, one scrolling line on desktop) + Random / Apply.
  *  From tablet width up it takes its own full-width row under the page switch. */
-export function ScrambleForm({ value, onChange, invalid, onApply, onRandom, loaded, saved, favoriteCount, onToggleSaved, onOpenFavorites, onPaint }: Props) {
+export function ScrambleForm({ value, onChange, invalid, onApply, onRandom, level, onLevel, loaded, saved, favoriteCount, onToggleSaved, onOpenFavorites, onPaint }: Props) {
   const box = useRef<HTMLTextAreaElement>(null);
   const [shareLabel, setShareLabel] = useState('Share');
   const link = loaded ? shareUrl(loaded) : null;
@@ -67,6 +77,13 @@ export function ScrambleForm({ value, onChange, invalid, onApply, onRandom, load
       <Button title="New random scramble (R)" onClick={onRandom} className="max-md:h-11 max-lg:flex-[1_1_0]">
         Random <Kbd>R</Kbd>
       </Button>
+      <div className="w-[136px] max-lg:flex-[1_1_0] max-md:min-w-[118px]">
+        <select aria-label="Cycle breaks in a random scramble" title="Level of random scrambles: how many times the memo breaks into a new cycle after the loop through the buffer (a flipped edge or twisted corner is a break too). No breaks is the easiest."
+                value={level} onChange={e => onLevel(e.target.value)}
+                className={cn(FIELD, 'cursor-pointer pr-2 leading-[normal] max-md:h-11')}>
+          {LEVELS.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </div>
       <IconButton label={saved ? 'Remove from favorites' : 'Save to favorites'} title={saved ? 'Saved: press to remove' : 'Save this scramble to favorites'}
                   aria-pressed={saved} disabled={!loaded} onClick={onToggleSaved}
                   className={saved ? 'border-accent text-accent' : 'disabled:cursor-default disabled:text-disabled'}>{iconStar(saved)}</IconButton>

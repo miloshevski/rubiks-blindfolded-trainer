@@ -9,6 +9,8 @@ interface Props {
   error: string;
   onApply: () => void;
   onRandom: () => void;
+  level: string;
+  onLevel: (level: string) => void;
   loaded: string | null;
   saved: boolean;
   favoriteCount: number;
@@ -20,11 +22,11 @@ interface Props {
 }
 
 /** The scramble and parity controls, which only belong in the Solve page's header. */
-export function SolveControls({ scramble, onScramble, error, onApply, onRandom, loaded, saved, favoriteCount, onToggleSaved, onOpenFavorites, onPaint, parity, onParity }: Props) {
+export function SolveControls({ scramble, onScramble, error, onApply, onRandom, level, onLevel, loaded, saved, favoriteCount, onToggleSaved, onOpenFavorites, onPaint, parity, onParity }: Props) {
   return (
     <>
       <ScrambleForm value={scramble} onChange={onScramble} invalid={!!error}
-                    onApply={onApply} onRandom={onRandom} loaded={loaded}
+                    onApply={onApply} onRandom={onRandom} level={level} onLevel={onLevel} loaded={loaded}
                     saved={saved} favoriteCount={favoriteCount} onToggleSaved={onToggleSaved} onOpenFavorites={onOpenFavorites} onPaint={onPaint} />
       <div className="flex items-center gap-2 md:ml-auto">
         <span id="parity-l" className="text-[12px] text-ink-3">Parity</span>

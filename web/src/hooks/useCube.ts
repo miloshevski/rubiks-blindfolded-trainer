@@ -31,18 +31,20 @@ function setUrlScramble(text: string | null) {
 }
 
 /** The scramble being worked on and the solution the server computed for it. */
-export function useCube(onLoaded: () => void) {
+export function useCube(onLoaded: () => void, level: string) {
   const [parity, setParity] = useState<ParityAlg>(remembered.parity);
   const [scramble, setScramble] = useState('');
   const [current, setCurrent] = useState<CubeData | null>(null);
   const [error, setError] = useState('');
   const loaded = useRef(onLoaded);
   loaded.current = onLoaded;
+  const levelRef = useRef(level);       // the cycle level a random scramble is drawn with ('' = any)
+  levelRef.current = level;
 
   /** Loads `text` (empty: a random scramble) and tells the page once it has arrived. */
-  const load = useCallback(async (text: string, parityAlg: ParityAlg): Promise<string> => {
+  const load = useCallback(async (text: string, parityAlg: ParityAlg, at = levelRef.current): Promise<string> => {
     setError('');
-    const res = await fetchCube(text, parityAlg);
+    const res = await fetchCube(text, parityAlg, at);
     if (!res.ok) { setError(res.error); return res.error; }
     remembered.scramble = res.data.scramble;
     remembered.parity = parityAlg;
@@ -62,6 +64,8 @@ export function useCube(onLoaded: () => void) {
   }, [load]);
 
   const random = () => { setScramble(''); setUrlScramble(null); load('', parity); };
+  /** A new random scramble of the chosen level (the level is only stored a render later, so it is passed in). */
+  const randomAt = (at: string) => { setScramble(''); setUrlScramble(null); load('', parity, at); };
   /** Opens a given scramble (a saved favorite): shows it in the box and loads it. */
   const open = (text: string) => { setScramble(text); setUrlScramble(text); load(text, parity); };
   const apply = () => { const text = scramble.trim(); setUrlScramble(text); load(text, parity); };
@@ -74,5 +78,5 @@ export function useCube(onLoaded: () => void) {
   };
   const changeParity = (p: ParityAlg) => { setParity(p); if (current) load(current.scramble, p); };
 
-  return { current, scramble, setScramble, error, parity, changeParity, random, apply, open, paint };
+  return { current, scramble, setScramble, error, parity, changeParity, random, randomAt, apply, open, paint };
 }

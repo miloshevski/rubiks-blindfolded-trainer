@@ -21,6 +21,7 @@ import type { LetterMode } from '../lib/types';
 
 const LETTER_CODEC = oneOf<LetterMode>('off', 'absolute', 'relative');
 const SPEED_CODEC = oneOf<Speed>('2', '5', '10');
+const LEVEL_CODEC = oneOf<string>('', '0', '1', '2', '3', '4', '5');     // cycles of a random scramble; '' = any
 
 // Phone: one column (cube, tabs, then the active section); medium: rail beside cube over
 // solution; wide (≥1280px): rail | cube | solution. Tablets (touch, 760–1279px) use the section
@@ -37,6 +38,7 @@ const LAYOUT =
 export default function SolvePage() {
   const [letterMode, setLetterMode] = useStoredState<LetterMode>('bld.letters', 'off', LETTER_CODEC);
   const [speed, setSpeed] = useStoredState<Speed>('bld.speed', '5', SPEED_CODEC);
+  const [level, setLevel] = useStoredState<string>('bld.cycles', '', LEVEL_CODEC);
   const [tab, setTab] = useState<PhoneTab>('solution');
 
   const cubeHandle = useRef<CubeHandle>(null);
@@ -47,7 +49,7 @@ export default function SolvePage() {
   // reads the cube. `onLoaded` goes through a stable callback so the order does not matter.
   const resetRef = useRef<() => void>(() => {});
   const onLoaded = useCallback(() => { clearPractice(); resetRef.current(); }, [clearPractice]);
-  const { current, scramble, setScramble, error, parity, changeParity, random, apply, open, paint } = useCube(onLoaded);
+  const { current, scramble, setScramble, error, parity, changeParity, random, randomAt, apply, open, paint } = useCube(onLoaded, level);
   const fav = useFavorites();
   const [favOpen, setFavOpen] = useState(false);
   const [paintOpen, setPaintOpen] = useState(false);
@@ -80,7 +82,7 @@ export default function SolvePage() {
   });
 
   const controls = (
-    <SolveControls scramble={scramble} onScramble={setScramble} error={error} onApply={apply} onRandom={random} loaded={current?.scramble ?? null}
+    <SolveControls scramble={scramble} onScramble={setScramble} error={error} onApply={apply} onRandom={random} level={level} onLevel={l => { setLevel(l); randomAt(l); }} loaded={current?.scramble ?? null}
                    saved={fav.has(current?.scramble ?? null)} favoriteCount={fav.favorites.length}
                    onToggleSaved={() => current && fav.toggle(current.scramble)} onOpenFavorites={() => setFavOpen(true)} onPaint={() => setPaintOpen(true)}
                    parity={parity} onParity={changeParity} />
