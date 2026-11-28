@@ -16,7 +16,6 @@ import { usePractice } from '../hooks/usePractice';
 import { oneOf, useStoredState } from '../hooks/useStoredState';
 import { useViewRotation } from '../hooks/useViewRotation';
 import { PaintDialog } from '../components/solve/PaintDialog';
-import { isPainted } from '../lib/paint';
 import { parseSolution } from '../lib/solution';
 import type { LetterMode } from '../lib/types';
 
@@ -84,7 +83,7 @@ export default function SolvePage() {
     <SolveControls scramble={scramble} onScramble={setScramble} error={error} onApply={apply} onRandom={random} loaded={current?.scramble ?? null}
                    saved={fav.has(current?.scramble ?? null)} favoriteCount={fav.favorites.length}
                    onToggleSaved={() => current && fav.toggle(current.scramble)} onOpenFavorites={() => setFavOpen(true)} onPaint={() => setPaintOpen(true)}
-                   moveCount={current && !isPainted(current.scramble) ? current.scramble.split(' ').length : null} parity={parity} onParity={changeParity} />
+                   parity={parity} onParity={changeParity} />
   );
 
   return (

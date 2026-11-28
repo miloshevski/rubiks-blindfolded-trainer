@@ -6,7 +6,6 @@ import { ScrambleForm } from './ScrambleForm';
 interface Props {
   scramble: string;
   onScramble: (value: string) => void;
-  moveCount: number | null;
   error: string;
   onApply: () => void;
   onRandom: () => void;
@@ -21,17 +20,17 @@ interface Props {
 }
 
 /** The scramble and parity controls, which only belong in the Solve page's header. */
-export function SolveControls({ scramble, onScramble, moveCount, error, onApply, onRandom, loaded, saved, favoriteCount, onToggleSaved, onOpenFavorites, onPaint, parity, onParity }: Props) {
+export function SolveControls({ scramble, onScramble, error, onApply, onRandom, loaded, saved, favoriteCount, onToggleSaved, onOpenFavorites, onPaint, parity, onParity }: Props) {
   return (
     <>
-      <ScrambleForm value={scramble} onChange={onScramble} moveCount={moveCount} invalid={!!error}
+      <ScrambleForm value={scramble} onChange={onScramble} invalid={!!error}
                     onApply={onApply} onRandom={onRandom} loaded={loaded}
                     saved={saved} favoriteCount={favoriteCount} onToggleSaved={onToggleSaved} onOpenFavorites={onOpenFavorites} onPaint={onPaint} />
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 md:ml-auto">
         <span id="parity-l" className="text-[12px] text-ink-3">Parity</span>
         <Segmented options={PARITY} value={parity} onChange={onParity} labelledBy="parity-l" />
       </div>
-      {error ? <p id="msg" role="alert" className="m-0 shrink-0 grow basis-full font-mono text-[11.5px] leading-[normal] text-bad touch:order-last">{error}</p> : null}
+      {error ? <p id="msg" role="alert" className="m-0 shrink-0 grow basis-full font-mono text-[11.5px] leading-[normal] text-bad md:order-last">{error}</p> : null}
     </>
   );
 }
