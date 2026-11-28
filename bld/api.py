@@ -33,40 +33,51 @@ UNREACHABLE = ("this cube cannot be solved: a single edge is flipped, a single c
                "or two pieces are swapped. Check the colours you painted")
 
 
-MAX_LEVEL = 5          # "5 or more cycles" is the top level
-MAX_TRIES = 5000       # random scrambles tried for a level (the rarest level is found in about 35)
+MAX_COUNT = 3          # a wanted count of 3 means "3 or more"
+MAX_TRIES = 4000       # random scrambles tried for the wanted counts (about two seconds at the most)
+WANT_KEYS = ("edge_cycles", "edge_flips", "corner_cycles", "corner_twists")
 
 
-def cycle_breaks(solution):
-    """How many cycles the memo has besides the loop through each buffer: extra cycles, flipped
-    edges and twisted corners, edges and corners together."""
-    return sum(1 for _, kind in solution.edge_groups + solution.corner_groups if kind != "buffer")
+def piece_counts(solution):
+    """What the memo holds, per kind of piece: cycles started after the loop through the buffer, and
+    pieces that are in place but flipped (edges) or twisted (corners)."""
+    def count(groups, kind):
+        return sum(1 for _, k in groups if k == kind)
+    return {"edge_cycles": count(solution.edge_groups, "cycle"), "edge_flips": count(solution.edge_groups, "flip"),
+            "corner_cycles": count(solution.corner_groups, "cycle"), "corner_twists": count(solution.corner_groups, "flip")}
 
 
-def level_scramble(level, rng, parity=DEFAULT_PARITY):
-    """A random scramble with exactly ``level`` cycle breaks (``MAX_LEVEL``: that many or more), found by
-    trying random scrambles until one fits.  0 means each of edges and corners is a single loop, no flips."""
+def _fits(counts, want):
+    return all(n is None or counts[key] == n or (n == MAX_COUNT and counts[key] > n) for key, n in want.items())
+
+
+def _check_want(want):
+    for key, n in want.items():
+        if key not in WANT_KEYS:
+            raise ValueError(f"unknown setting {key!r}")
+        if n is not None and not 0 <= n <= MAX_COUNT:
+            raise ValueError(f"{key} must be between 0 and {MAX_COUNT}")
+
+
+def wanted_scramble(want, rng, parity=DEFAULT_PARITY):
+    """A random scramble whose memo has the wanted counts (see ``piece_counts``; ``None`` = any), found
+    by trying random scrambles until one fits."""
     for _ in range(MAX_TRIES):
         scramble = random_scramble(rng=rng)
-        breaks = cycle_breaks(solve(apply_alg(solved_state(), scramble), parity_number=parity))
-        if breaks == level or (level == MAX_LEVEL and breaks > level):
+        if _fits(piece_counts(solve(apply_alg(solved_state(), scramble), parity_number=parity)), want):
             return scramble
-    raise ValueError("could not find a scramble with that many cycles; try again")
+    raise ValueError("no scramble with those settings turned up; loosen one of them and try again")
 
 
-def _check_level(level):
-    if level is not None and not 0 <= level <= MAX_LEVEL:
-        raise ValueError(f"level must be between 0 and {MAX_LEVEL}")
-
-
-def build_payload(scramble=None, seed=None, parity=DEFAULT_PARITY, level=None):
+def build_payload(scramble=None, seed=None, parity=DEFAULT_PARITY, want=None):
     """Everything the page needs for one scramble.  Raises ValueError on bad input.
-    ``level`` only applies to a random scramble (no ``scramble`` given): see ``level_scramble``."""
+    ``want`` ({setting: count or None}) only applies to a random scramble (none given): see ``wanted_scramble``."""
     _check_parity(parity)
-    _check_level(level)
+    want = {k: n for k, n in (want or {}).items() if n is not None}
+    _check_want(want)
     if not scramble or not scramble.strip():
         rng = random.Random(seed)
-        scramble = random_scramble(rng=rng) if level is None else level_scramble(level, rng, parity)
+        scramble = wanted_scramble(want, rng, parity) if want else random_scramble(rng=rng)
     scramble = _clean(scramble)
     state = scramble_state(scramble)
     solution = solve(state, parity_number=parity)
@@ -222,9 +233,10 @@ def _api_demo(first):
 
 
 def _api_cube(first):
-    seed, level = first("seed"), first("level")
+    seed = first("seed")
+    want = {key: int(first(key)) if first(key) else None for key in WANT_KEYS}
     return build_payload(first("scramble", None), int(seed) if seed else None,
-                         int(first("parity", DEFAULT_PARITY)), int(level) if level else None)
+                         int(first("parity", DEFAULT_PARITY)), want)
 
 
 def _api_check(first):
