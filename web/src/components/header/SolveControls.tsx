@@ -1,3 +1,4 @@
+import type { Level } from '../../lib/level';
 import type { ParityAlg } from '../../lib/types';
 import { Segmented } from '../ui/Segmented';
 import { PARITY } from './Header';
@@ -9,8 +10,8 @@ interface Props {
   error: string;
   onApply: () => void;
   onRandom: () => void;
-  level: string;
-  onLevel: (level: string) => void;
+  level: Level;
+  onOpenLevel: () => void;
   loaded: string | null;
   saved: boolean;
   favoriteCount: number;
@@ -22,11 +23,11 @@ interface Props {
 }
 
 /** The scramble and parity controls, which only belong in the Solve page's header. */
-export function SolveControls({ scramble, onScramble, error, onApply, onRandom, level, onLevel, loaded, saved, favoriteCount, onToggleSaved, onOpenFavorites, onPaint, parity, onParity }: Props) {
+export function SolveControls({ scramble, onScramble, error, onApply, onRandom, level, onOpenLevel, loaded, saved, favoriteCount, onToggleSaved, onOpenFavorites, onPaint, parity, onParity }: Props) {
   return (
     <>
       <ScrambleForm value={scramble} onChange={onScramble} invalid={!!error}
-                    onApply={onApply} onRandom={onRandom} level={level} onLevel={onLevel} loaded={loaded}
+                    onApply={onApply} onRandom={onRandom} level={level} onOpenLevel={onOpenLevel} loaded={loaded}
                     saved={saved} favoriteCount={favoriteCount} onToggleSaved={onToggleSaved} onOpenFavorites={onOpenFavorites} onPaint={onPaint} />
       <div className="flex items-center gap-2 md:ml-auto">
         <span id="parity-l" className="text-[12px] text-ink-3">Parity</span>

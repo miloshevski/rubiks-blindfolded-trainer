@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { fetchCube } from '../lib/api';
+import type { Level } from '../lib/level';
 import { decodeScramble, encodeScramble, SCRAMBLE_PARAM as PARAM } from '../lib/scrambleCode';
 import type { CubeData, ParityAlg } from '../lib/types';
 
@@ -31,18 +32,18 @@ function setUrlScramble(text: string | null) {
 }
 
 /** The scramble being worked on and the solution the server computed for it. */
-export function useCube(onLoaded: () => void, level: string) {
+export function useCube(onLoaded: () => void, level: Level) {
   const [parity, setParity] = useState<ParityAlg>(remembered.parity);
   const [scramble, setScramble] = useState('');
   const [current, setCurrent] = useState<CubeData | null>(null);
   const [error, setError] = useState('');
   const loaded = useRef(onLoaded);
   loaded.current = onLoaded;
-  const levelRef = useRef(level);       // the cycle level a random scramble is drawn with ('' = any)
+  const levelRef = useRef(level);       // what a random scramble has to fit
   levelRef.current = level;
 
   /** Loads `text` (empty: a random scramble) and tells the page once it has arrived. */
-  const load = useCallback(async (text: string, parityAlg: ParityAlg, at = levelRef.current): Promise<string> => {
+  const load = useCallback(async (text: string, parityAlg: ParityAlg, at: Level = levelRef.current): Promise<string> => {
     setError('');
     const res = await fetchCube(text, parityAlg, at);
     if (!res.ok) { setError(res.error); return res.error; }
@@ -64,8 +65,8 @@ export function useCube(onLoaded: () => void, level: string) {
   }, [load]);
 
   const random = () => { setScramble(''); setUrlScramble(null); load('', parity); };
-  /** A new random scramble of the chosen level (the level is only stored a render later, so it is passed in). */
-  const randomAt = (at: string) => { setScramble(''); setUrlScramble(null); load('', parity, at); };
+  /** A new random scramble for the given settings (they are only stored a render later, so they are passed in). */
+  const randomAt = (at: Level) => { setScramble(''); setUrlScramble(null); load('', parity, at); };
   /** Opens a given scramble (a saved favorite): shows it in the box and loads it. */
   const open = (text: string) => { setScramble(text); setUrlScramble(text); load(text, parity); };
   const apply = () => { const text = scramble.trim(); setUrlScramble(text); load(text, parity); };

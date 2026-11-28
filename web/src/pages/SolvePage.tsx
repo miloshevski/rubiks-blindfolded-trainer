@@ -15,13 +15,14 @@ import { usePlayback } from '../hooks/usePlayback';
 import { usePractice } from '../hooks/usePractice';
 import { oneOf, useStoredState } from '../hooks/useStoredState';
 import { useViewRotation } from '../hooks/useViewRotation';
+import { LevelDialog } from '../components/solve/LevelDialog';
 import { PaintDialog } from '../components/solve/PaintDialog';
+import { ANY_LEVEL, LEVEL_CODEC } from '../lib/level';
 import { parseSolution } from '../lib/solution';
 import type { LetterMode } from '../lib/types';
 
 const LETTER_CODEC = oneOf<LetterMode>('off', 'absolute', 'relative');
 const SPEED_CODEC = oneOf<Speed>('2', '5', '10');
-const LEVEL_CODEC = oneOf<string>('', '0', '1', '2', '3', '4', '5');     // cycles of a random scramble; '' = any
 
 // Phone: one column (cube, tabs, then the active section); medium: rail beside cube over
 // solution; wide (≥1280px): rail | cube | solution. Tablets (touch, 760–1279px) use the section
@@ -38,7 +39,8 @@ const LAYOUT =
 export default function SolvePage() {
   const [letterMode, setLetterMode] = useStoredState<LetterMode>('bld.letters', 'off', LETTER_CODEC);
   const [speed, setSpeed] = useStoredState<Speed>('bld.speed', '5', SPEED_CODEC);
-  const [level, setLevel] = useStoredState<string>('bld.cycles', '', LEVEL_CODEC);
+  const [level, setLevel] = useStoredState('bld.randomLevel', ANY_LEVEL, LEVEL_CODEC);
+  const [levelOpen, setLevelOpen] = useState(false);
   const [tab, setTab] = useState<PhoneTab>('solution');
 
   const cubeHandle = useRef<CubeHandle>(null);
@@ -82,7 +84,7 @@ export default function SolvePage() {
   });
 
   const controls = (
-    <SolveControls scramble={scramble} onScramble={setScramble} error={error} onApply={apply} onRandom={random} level={level} onLevel={l => { setLevel(l); randomAt(l); }} loaded={current?.scramble ?? null}
+    <SolveControls scramble={scramble} onScramble={setScramble} error={error} onApply={apply} onRandom={random} level={level} onOpenLevel={() => setLevelOpen(true)} loaded={current?.scramble ?? null}
                    saved={fav.has(current?.scramble ?? null)} favoriteCount={fav.favorites.length}
                    onToggleSaved={() => current && fav.toggle(current.scramble)} onOpenFavorites={() => setFavOpen(true)} onPaint={() => setPaintOpen(true)}
                    parity={parity} onParity={changeParity} />
@@ -99,6 +101,7 @@ export default function SolvePage() {
       <SolutionSheet tab={tab} sections={sections} parityAlg={parity} moveCount={current ? current.frames.length : null}
                      verified={current ? current.verified : null} solutionText={current?.solution ?? ''}
                      pos={playback.pos} source={playback.source} playing={playback.playing} onJump={jumpToRow} />
+      {levelOpen ? <LevelDialog level={level} onChange={setLevel} onDraw={() => randomAt(level)} onClose={() => setLevelOpen(false)} /> : null}
       {paintOpen ? <PaintDialog start={current} onSolve={paint} onClose={() => setPaintOpen(false)} /> : null}
       {favOpen ? <FavoritesDialog favorites={fav.favorites} onLoad={open} onRemove={fav.remove} onClose={() => setFavOpen(false)} /> : null}
     </Workbench>

@@ -1,3 +1,4 @@
+import { ANY_LEVEL, levelParams, type Level } from './level';
 import type { AlgData, CheckResult, CubeData, DemoData, ParityAlg } from './types';
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -14,11 +15,11 @@ async function getJson<T>(path: string, params?: Record<string, string>): Promis
   }
 }
 
-/** A scramble and its full solution. An empty scramble asks the server for a random one, with `level` cycles if given. */
-export function fetchCube(scramble: string, parity: ParityAlg, level = '') {
+/** A scramble and its full solution. An empty scramble asks the server for a random one that fits `level`. */
+export function fetchCube(scramble: string, parity: ParityAlg, level: Level = ANY_LEVEL) {
   const params: Record<string, string> = { parity };
   if (scramble) params.scramble = scramble;
-  else if (level) params.level = level;
+  else Object.assign(params, levelParams(level));
   return getJson<CubeData>('/api/cube', params);
 }
 
