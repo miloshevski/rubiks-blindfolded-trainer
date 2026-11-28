@@ -187,8 +187,8 @@ For each non-buffer target, execute **setup + altered Y-permutation + inverse se
 
 Use one of the tutorial's two alternatives **after solving edges and before solving corners** if the memorized number of edge/corner targets is odd. With correct memorization, edge and corner memo counts should have matching odd/even parity.
 
-1. `M2 U' M U2 M U' M' U2 M' U2`
-2. `D' L2 D M2 D' L2 D`
+1. `D' L2 D M2 D' L2 D` (the default)
+2. `M2 U' M U2 M U' M' U2 M' U2`
 
 ## Scope and limitations
 

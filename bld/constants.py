@@ -63,8 +63,8 @@ CORNER_SETUP = {
 
 # --- parity ----------------------------------------------------------------------
 PARITY_ALGS = {
-    1: "M2 U' M U2 M U' M' U2 M' U2",
-    2: "D' L2 D M2 D' L2 D",
+    1: "D' L2 D M2 D' L2 D",
+    2: "M2 U' M U2 M U' M' U2 M' U2",
 }
 DEFAULT_PARITY = 1
 
