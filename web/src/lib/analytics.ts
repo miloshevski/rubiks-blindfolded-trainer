@@ -1,5 +1,5 @@
 // Page-view counting with GoatCounter: no cookies, no personal data, and nothing is sent to anyone
-// else. It stays off until SITE is set, on a browser that asks not to be tracked, and on localhost.
+// else. It stays off until SITE is set, and on localhost.
 
 /** Your GoatCounter site code: "bld" for bld.goatcounter.com. Leave empty to switch counting off. */
 const SITE = 'miloshevski';
@@ -8,7 +8,7 @@ interface GoatCounter { count?: (v: { path: string; title?: string }) => void; n
 declare global { interface Window { goatcounter?: GoatCounter } }
 
 const local = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
-export const analyticsOn = Boolean(SITE) && !local && navigator.doNotTrack !== '1';
+export const analyticsOn = Boolean(SITE) && !local;
 
 let ready = false;
 let waiting: string | null = null;     // a page seen before the script arrived
