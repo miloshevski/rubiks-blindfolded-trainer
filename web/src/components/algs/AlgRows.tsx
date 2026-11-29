@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 import type { AlgRow } from '../../lib/types';
 import { ALG, Badge, Meta, tokenClass } from '../ui/text';
@@ -19,11 +20,12 @@ function AlgTokens({ row }: { row: AlgRow }) {
 
 /** An edge or corner target: letter, sticker, algorithm (or "buffer"). */
 export function PieceRow({ row, bufferNote }: { row: AlgRow; bufferNote: string }) {
+  const t = useT();
   return (
     <div className={cn(ROW, 'grid-cols-[24px_38px_minmax(0,1fr)_auto]')}>
       <Badge tone={row.buffer ? 'buffer' : 'plain'}>{row.letter}</Badge>
       <span className={STICKER}>{row.sticker}</span>
-      {row.buffer ? <span className="-ml-1 flex flex-wrap font-sans text-[12px] leading-5 text-ink-3">{bufferNote}</span> : <AlgTokens row={row} />}
+      {row.buffer ? <span className="-ml-1 flex flex-wrap font-sans text-[12px] leading-5 text-ink-3">{t(bufferNote)}</span> : <AlgTokens row={row} />}
       <span className="font-mono text-[11px] leading-[normal] whitespace-nowrap text-ink-2">{row.opposite ? `→ ${row.opposite}` : ''}</span>
     </div>
   );
@@ -31,6 +33,7 @@ export function PieceRow({ row, bufferNote }: { row: AlgRow; bufferNote: string 
 
 /** A special edge, with the opposite letter executed instead on even targets (C ↔ W, I ↔ S). */
 export function SpecialRow({ row, oppositeSticker }: { row: AlgRow; oppositeSticker: string | undefined }) {
+  const t = useT();
   return (
     <div className={cn(ROW, 'grid-cols-[24px_38px_minmax(0,1fr)_82px]')}>
       <Badge>{row.letter}</Badge>
@@ -38,8 +41,8 @@ export function SpecialRow({ row, oppositeSticker }: { row: AlgRow; oppositeStic
       <AlgTokens row={row} />
       {row.opposite ? (
         <span className="inline-flex items-center justify-end gap-1.5 self-center"
-              title={`On even-numbered edge targets ${row.letter} (${row.sticker}) is executed as ${row.opposite} (${oppositeSticker})`}>
-          <Meta>even →</Meta><Badge tone="accent">{row.opposite}</Badge>
+              title={t('On even-numbered edge targets {letter} ({sticker}) is executed as {opposite} ({oppositeSticker})', { letter: row.letter, sticker: row.sticker, opposite: row.opposite, oppositeSticker: oppositeSticker ?? '' })}>
+          <Meta>{t('even →')}</Meta><Badge tone="accent">{row.opposite}</Badge>
         </span>
       ) : (
         <span className="inline-flex items-center justify-end gap-1.5 self-center"><Meta>—</Meta></span>
@@ -49,11 +52,12 @@ export function SpecialRow({ row, oppositeSticker }: { row: AlgRow; oppositeStic
 }
 
 export function ParityRow({ number, alg, isDefault }: { number: number; alg: string; isDefault: boolean }) {
+  const t = useT();
   return (
     <div className={cn(ROW, 'grid-cols-[24px_minmax(0,1fr)_auto]')}>
       <Badge small>{number}</Badge>
       <span className={ALG}>{alg.split(' ').map((m, i) => <span key={i} className={tokenClass('plain')}>{m}</span>)}</span>
-      <span className="font-mono text-[11px] leading-[normal] whitespace-nowrap text-ink-2">{isDefault ? 'default' : ''}</span>
+      <span className="font-mono text-[11px] leading-[normal] whitespace-nowrap text-ink-2">{isDefault ? t('default') : ''}</span>
     </div>
   );
 }

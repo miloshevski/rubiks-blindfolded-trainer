@@ -2,6 +2,11 @@ import type { ReactNode } from 'react';
 import { cn } from '../../lib/cn';
 import type { MoveRole } from '../../lib/solution';
 
+/** An inline letter or move. */
+export const L = ({ children }: { children: ReactNode }) => (
+  <code className="rounded-[3px] border border-line bg-sunk px-1 font-mono text-[12.5px] leading-[normal] text-accent">{children}</code>
+);
+
 /** Small monospace secondary text. */
 export function Meta({ children, className, id }: { children?: ReactNode; className?: string; id?: string }) {
   return <span id={id} className={cn('font-mono text-[11px] leading-[1.4] text-ink-3', className)}>{children}</span>;

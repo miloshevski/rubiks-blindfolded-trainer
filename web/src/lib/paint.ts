@@ -1,3 +1,4 @@
+import { t } from '../i18n';
 import { FACES, type Face } from './types';
 
 // A cube painted by hand is sent as a "scramble" "~" + 54 colours: nine per face in the order
@@ -10,7 +11,7 @@ export type Grid = Record<Face, (Face | '')[]>;
 export const isPainted = (scramble: string) => scramble.trim().startsWith(PAINT_PREFIX);
 
 /** What to show for a scramble that is a painted cube. */
-export const scrambleLabel = (scramble: string) => (isPainted(scramble) ? 'Painted cube' : scramble);
+export const scrambleLabel = (scramble: string) => (isPainted(scramble) ? t('Painted cube') : scramble);
 
 /** Nothing painted but the centres, which never move. */
 export function blankGrid(): Grid {

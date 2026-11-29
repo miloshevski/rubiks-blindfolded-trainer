@@ -1,4 +1,5 @@
 import type { Playback, Source } from '../../hooks/usePlayback';
+import { useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { segmentAt } from '../../lib/solution';
 import { IconButton } from '../ui/IconButton';
@@ -20,22 +21,23 @@ interface Props {
 
 /** Playback controls and the solve timeline under the cube. */
 export function Transport({ playback, loaded, canPlayMine, speed, onSpeed }: Props) {
+  const t = useT();
   const { pos, playing, status, segments, frames, source } = playback;
   const total = frames?.length ?? 0;
   const sources: readonly SegOption<Source>[] = [
-    { value: 'ref', label: 'Reference' },
-    { value: 'mine', label: 'My solution', disabled: !canPlayMine, title: canPlayMine ? undefined : 'Check a solution first' },
+    { value: 'ref', label: t('Reference') },
+    { value: 'mine', label: t('My solution'), disabled: !canPlayMine, title: canPlayMine ? undefined : t('Check a solution first') },
   ];
 
   return (
     <div className="flex flex-col gap-3.5 border-t border-rule px-5 pt-3.5 pb-[18px] max-md:px-4">
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2.5">
         <div className="flex gap-1.5">
-          <IconButton label="Previous move (←)" title="Previous move (←, ⇧← previous target)" onClick={() => playback.step(-1)}>{IconPrev}</IconButton>
-          <IconButton primary label={playing ? 'Pause (space)' : 'Play (space)'} title="Play / pause (space)" onClick={playback.play}>
+          <IconButton label={t('Previous move (←)')} title={t('Previous move (←, ⇧← previous target)')} onClick={() => playback.step(-1)}>{IconPrev}</IconButton>
+          <IconButton primary label={playing ? t('Pause (space)') : t('Play (space)')} title={t('Play / pause (space)')} onClick={playback.play}>
             {playing ? IconPause : IconPlay}
           </IconButton>
-          <IconButton label="Next move (→)" title="Next move (→, ⇧→ next target)" onClick={() => playback.step(1)}>{IconNext}</IconButton>
+          <IconButton label={t('Next move (→)')} title={t('Next move (→, ⇧→ next target)')} onClick={() => playback.step(1)}>{IconNext}</IconButton>
         </div>
         <div className="font-mono text-[13px] leading-[normal]">
           {loaded ? <>{pos}<span className="text-ink-3"> / {total}</span></> : null}
@@ -45,9 +47,9 @@ export function Transport({ playback, loaded, canPlayMine, speed, onSpeed }: Pro
           {status?.text ?? ''}
         </span>
         <div className="flex-[1_1_auto]" />
-        <Segmented options={sources} value={source} onChange={playback.switchSource} label="Playback source" />
-        <Segmented options={SPEEDS} value={speed} onChange={onSpeed} label="Speed, turns per second" />
-        <Meta>tps</Meta>
+        <Segmented options={sources} value={source} onChange={playback.switchSource} label={t('Playback source')} />
+        <Segmented options={SPEEDS} value={speed} onChange={onSpeed} label={t('Speed, turns per second')} />
+        <Meta>{t('tps')}</Meta>
       </div>
       <Timeline segments={segments} pos={pos} total={total} current={segmentAt(segments, pos)}
                 onScrub={loaded ? playback.jumpTo : null} />

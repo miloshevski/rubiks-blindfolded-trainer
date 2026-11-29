@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { computeStats, formatTime, type Solve } from '../../lib/timer';
 import type { CubeData } from '../../lib/types';
@@ -21,16 +22,17 @@ const SIDE = 'm-0 w-full max-w-[300px] min-w-0';
 
 /** Bottom bar of the Timer: statistics left, the scrambled cube's net in the middle (click to enlarge), averages right. */
 export const StatsPanel = memo(function StatsPanel({ solves, cube }: { solves: readonly Solve[]; cube: CubeData | null }) {
+  const t = useT();
   const s = computeStats(solves);
   return (
-    <section aria-label="Statistics"
+    <section aria-label={t('Statistics')}
              className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 border-t border-rule px-6 py-3 [grid-area:bar]
                         max-md:gap-3 max-md:px-3 max-md:py-2 max-md:pb-[calc(8px+env(safe-area-inset-bottom))]">
       <dl className={cn(SIDE, 'justify-self-start')}>
-        <Stat label="Deviation" value={show(s.deviation, '±')} />
-        <Stat label="Mean" value={show(s.mean)} />
-        <Stat label="Best" value={show(s.best)} accent />
-        <Stat label="Count" value={String(s.count)} />
+        <Stat label={t('Deviation')} value={show(s.deviation, '±')} />
+        <Stat label={t('Mean')} value={show(s.mean)} />
+        <Stat label={t('Best')} value={show(s.best)} accent />
+        <Stat label={t('Count')} value={String(s.count)} />
       </dl>
       {cube ? (
         <Zoomable label="cube net" tapAnywhere className="rounded-sm"

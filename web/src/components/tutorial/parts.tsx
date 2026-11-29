@@ -1,4 +1,5 @@
 import { useMemo, type ReactNode } from 'react';
+import { useT } from '../../i18n';
 import { SOLVED_FACELETS } from '../../lib/cube';
 import { parseSolution } from '../../lib/solution';
 import type { AlgData, AlgRow, CubeData, CubeView, FaceStrings } from '../../lib/types';
@@ -6,6 +7,7 @@ import { cn } from '../../lib/cn';
 import { PieceRow, ParityRow } from '../algs/AlgRows';
 import { Net } from '../cube/Net';
 import { MemoPanel } from '../solve/MemoPanel';
+import { L } from '../ui/text';
 
 /** Body text. */
 export const P = ({ children, className }: { children: ReactNode; className?: string }) => (
@@ -21,16 +23,14 @@ export const OL = ({ children }: { children: ReactNode }) => (
   <ol className="m-0 flex list-decimal flex-col gap-1.5 pl-5 text-[14px] leading-[1.65] text-ink-2 marker:font-mono marker:text-ink-3">{children}</ol>
 );
 
-/** An inline letter or move. */
-export const L = ({ children }: { children: ReactNode }) => (
-  <code className="rounded-[3px] border border-line bg-sunk px-1 font-mono text-[12.5px] leading-[normal] text-accent">{children}</code>
-);
+export { L };
 
 /** A highlighted aside. */
 export function Note({ title, children }: { title: string; children: ReactNode }) {
+  const t = useT();
   return (
     <aside className="flex flex-col gap-1 rounded-md border border-accent/40 bg-accent-bg px-4 py-3">
-      <b className="text-[12px] font-semibold tracking-[.06em] text-accent uppercase">{title}</b>
+      <b className="text-[12px] font-semibold tracking-[.06em] text-accent uppercase">{t(title)}</b>
       <div className="text-[13.5px] leading-[1.65] text-ink-2">{children}</div>
     </aside>
   );
@@ -38,12 +38,13 @@ export function Note({ title, children }: { title: string; children: ReactNode }
 
 /** A question with its answer hidden until asked for. */
 export function Try({ question, children }: { question: ReactNode; children: ReactNode }) {
+  const t = useT();
   return (
     <details className="group rounded-md border border-rule bg-raise px-4 py-3 open:border-edge">
       <summary className="cursor-pointer list-none text-[13.5px] font-medium text-ink marker:hidden [&::-webkit-details-marker]:hidden">
-        <span className="mr-2 font-mono text-[11px] font-semibold tracking-[.08em] text-accent uppercase">Try it</span>
+        <span className="mr-2 font-mono text-[11px] font-semibold tracking-[.08em] text-accent uppercase">{t('Try it')}</span>
         {question}
-        <span className="ml-2 text-[12px] text-ink-3 group-open:hidden">show answer</span>
+        <span className="ml-2 text-[12px] text-ink-3 group-open:hidden">{t('show answer')}</span>
       </summary>
       <div className="mt-2 text-[13.5px] leading-[1.65] text-ink-2">{children}</div>
     </details>
@@ -55,7 +56,10 @@ export const Box = ({ children, className }: { children: ReactNode; className?: 
   <div className={cn('rounded-md border border-rule bg-raise', className)}>{children}</div>
 );
 
-export const Loading = () => <Box className="px-4 py-3 text-[12.5px] text-ink-3">Loading the example…</Box>;
+export function Loading() {
+  const t = useT();
+  return <Box className="px-4 py-3 text-[12.5px] text-ink-3">{t('Loading the example…')}</Box>;
+}
 
 /** The solved cube's net with its Speffz letters. */
 export function LetterNet({ letters }: { letters: FaceStrings | null }) {

@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 
 interface FitProps {
@@ -49,6 +50,7 @@ interface Props {
 
 /** Click or tap (or Enter / Space) to see the content enlarged in a dialog; Esc, the Close button or a click outside closes it. */
 export function Zoomable({ children, enlarged, label, width, maxZoom = 3, className, tapAnywhere }: Props) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -65,22 +67,22 @@ export function Zoomable({ children, enlarged, label, width, maxZoom = 3, classN
 
   return (
     <>
-      <div role="button" tabIndex={0} title="Click to enlarge" aria-label={`Enlarge ${label}`}
+      <div role="button" tabIndex={0} title={t('Click to enlarge')} aria-label={t('Enlarge {thing}', { thing: t(label) })}
            onClick={() => setOpen(true)} onKeyDown={keyDown}
            className={cn('cursor-zoom-in outline-offset-4 focus-visible:outline-2 focus-visible:outline-accent', className)}>
         {children}
       </div>
       {open && tapAnywhere ? (
-        <dialog ref={dialog} aria-label={label} onClose={() => setOpen(false)} onClick={() => dialog.current?.close()}
+        <dialog ref={dialog} aria-label={t(label)} onClose={() => setOpen(false)} onClick={() => dialog.current?.close()}
                 className="m-0 h-dvh max-h-none w-screen max-w-none cursor-pointer overflow-hidden border-0 bg-transparent p-4 text-ink-3 backdrop:bg-bg/90 open:flex open:flex-col open:items-center open:justify-center open:gap-4">
           <div className="rounded-lg border border-edge bg-sunk p-3.5">
             <Fit width={width} maxZoom={maxZoom} active={shown}>{enlarged ?? children}</Fit>
           </div>
-          <span className="text-[12px]">Tap anywhere to close</span>
+          <span className="text-[12px]">{t('Tap anywhere to close')}</span>
         </dialog>
       ) : null}
       {open && !tapAnywhere ? (
-        <dialog ref={dialog} aria-label={label} onClose={() => setOpen(false)}
+        <dialog ref={dialog} aria-label={t(label)} onClose={() => setOpen(false)}
                 onClick={e => { if (e.target === e.currentTarget) dialog.current?.close(); }}
                 className="m-auto max-h-[96vh] max-w-[96vw] overflow-auto rounded-md border border-line bg-bg p-5 text-ink backdrop:bg-black/75">
           <div className="flex justify-center">
@@ -89,7 +91,7 @@ export function Zoomable({ children, enlarged, label, width, maxZoom = 3, classN
           <div className="mt-4 flex justify-center">
             <button type="button" onClick={() => dialog.current?.close()}
                     className="h-8 cursor-pointer rounded border border-edge bg-raise px-4 text-[13px] text-ink touch:h-10 enabled:hover:border-edge-2">
-              Close
+              {t('Close')}
             </button>
           </div>
         </dialog>

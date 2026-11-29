@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect, type ComponentType } from 'react';
 import { Header } from './components/header/Header';
+import { useT } from './i18n';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { trackPage } from './lib/analytics';
-import { canonicalizeUrl, PAGE_TITLE, useMode } from './lib/route';
+import { canonicalizeUrl, pageTitle, useMode } from './lib/route';
 import type { AppMode } from './lib/types';
 
 // Each page is its own chunk, loaded the first time it is visited (the Pairs dictionary alone
@@ -18,24 +19,30 @@ const PAGES: Record<AppMode, ComponentType> = {
 };
 
 // While a page loads, keep the header so the page switch does not flash away.
-const loading = (
-  <>
-    <Header />
-    <p className="m-0 px-5 py-4 text-[12.5px] text-ink-3">Loading…</p>
-  </>
-);
+function Loading() {
+  const t = useT();
+  return (
+    <>
+      <Header />
+      <p className="m-0 px-5 py-4 text-[12.5px] text-ink-3">{t('Loading…')}</p>
+    </>
+  );
+}
 
 export function App() {
+  useT();                    // the page titles follow the language
   const mode = useMode();
   const Page = PAGES[mode];
   useEffect(canonicalizeUrl, []);
-  useEffect(() => { document.title = PAGE_TITLE[mode]; trackPage(location.pathname); }, [mode]);
+  useEffect(() => { trackPage(location.pathname); }, [mode]);
+  const title = pageTitle(mode);
+  useEffect(() => { document.title = title; }, [title]);
   return (
     <>
       {/* every page needs one h1; Home and Tutorial show their own */}
-      {mode === 'home' || mode === 'tutorial' ? null : <h1 className="sr-only">{PAGE_TITLE[mode]}</h1>}
+      {mode === 'home' || mode === 'tutorial' ? null : <h1 className="sr-only">{title}</h1>}
       <ErrorBoundary key={mode}>
-        <Suspense fallback={loading}>
+        <Suspense fallback={<Loading />}>
           <Page />
         </Suspense>
       </ErrorBoundary>

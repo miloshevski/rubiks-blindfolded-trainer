@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import pairs from '../data/letter-pairs.json';
+import { t } from '../i18n';
 import { cleanWords, MAX_WORD } from '../lib/pairs';
 import { readStored, writeStored } from '../lib/storage';
 
@@ -31,7 +32,7 @@ export function usePairWords() {
   const save = useCallback((code: string, text: string) => {
     const word = text.trim().replace(/\s+/g, ' ');
     if (!word || !(code in DEFAULTS)) return;
-    if (word.length > MAX_WORD) { setMessage(`${code}: the word is longer than ${MAX_WORD} characters`); return; }
+    if (word.length > MAX_WORD) { setMessage(t('{pair}: the word is longer than {max} characters', { pair: code, max: MAX_WORD })); return; }
     setMessage('');
     const next = { ...edits };
     if (word === DEFAULTS[code]) delete next[code]; else next[code] = word;
@@ -57,11 +58,11 @@ export function usePairWords() {
       const raw: unknown = JSON.parse(await file.text());
       const next = cleanWords(raw, DEFAULTS);
       const valid = raw && typeof raw === 'object' && !Array.isArray(raw) && Object.keys(raw).some(k => k in DEFAULTS);
-      if (!valid) { setMessage('That file has no letter pairs in it.'); return; }
+      if (!valid) { setMessage(t('That file has no letter pairs in it.')); return; }
       setMessage('');
       store(next);
     } catch {
-      setMessage('That file is not a pair-words JSON file.');
+      setMessage(t('That file is not a pair-words JSON file.'));
     }
   }, [store]);
 

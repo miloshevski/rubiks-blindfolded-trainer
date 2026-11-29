@@ -1,6 +1,7 @@
 import type { Ref } from 'react';
 import type { Playback } from '../../hooks/usePlayback';
 import type { ViewRotation } from '../../hooks/useViewRotation';
+import { useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { segmentAt } from '../../lib/solution';
 import type { CubeView, FaceStrings, LetterMode } from '../../lib/types';
@@ -13,9 +14,8 @@ import { NowPlaying } from './NowPlaying';
 import { Stage } from './Stage';
 import { Transport, type Speed } from './Transport';
 
-const LETTER_MODES: readonly SegOption<LetterMode>[] = [
-  { value: 'off', label: 'Off' }, { value: 'absolute', label: 'Absolute' }, { value: 'relative', label: 'Relative' },
-];
+const LETTER_MODE_VALUES: readonly LetterMode[] = ['off', 'absolute', 'relative'];
+const LETTER_MODE_NAME: Record<LetterMode, string> = { off: 'Off', absolute: 'Absolute', relative: 'Relative' };
 
 interface Props {
   drill: boolean;                  // Letter drill: no playback, letters hidden
@@ -37,20 +37,22 @@ interface Props {
 export function StageColumn({
   drill, cubeRef, rotation, view, letterMode, onLetterMode, absoluteLetters, marks, playback, loaded, canPlayMine, speed, onSpeed,
 }: Props) {
-  const modeReadout = drill ? 'letters hidden' : letterMode === 'off' ? 'letters off' : `${letterMode} letters`;
+  const t = useT();
+  const letterModes: readonly SegOption<LetterMode>[] = LETTER_MODE_VALUES.map(value => ({ value, label: t(LETTER_MODE_NAME[value]) }));
+  const modeReadout = drill ? t('letters hidden') : letterMode === 'off' ? t('letters off') : t('{mode} letters', { mode: t(LETTER_MODE_NAME[letterMode].toLowerCase()) });
   const { pos, frames, segments } = playback;
   return (
     <section className={cn('flex min-w-0 flex-col border-r border-rule [grid-area:stage] max-xl:border-r-0',
       drill ? 'max-xl:border-b-0 tablet-portrait:border-b' : 'max-xl:border-b',
       'tablet-landscape:min-h-0 tablet-landscape:border-r tablet-landscape:border-b-0')}>
-      <Bar title="Cube" meta={<span className="text-[12px] text-ink-3 max-md:hidden">Drag or two-finger swipe to rotate · hidden faces float behind</span>}>
+      <Bar title={t('Cube')} meta={<span className="text-[12px] text-ink-3 max-md:hidden">{t('Drag or two-finger swipe to rotate · hidden faces float behind')}</span>}>
         {drill ? null : (
           <>
-            <span id="letters-l" className="text-[12px] text-ink-3">Letters</span>
-            <Segmented options={LETTER_MODES} value={letterMode} onChange={onLetterMode} labelledBy="letters-l" />
+            <span id="letters-l" className="text-[12px] text-ink-3">{t('Letters')}</span>
+            <Segmented options={letterModes} value={letterMode} onChange={onLetterMode} labelledBy="letters-l" />
           </>
         )}
-        <IconButton label="Reset view" title="Reset view" onClick={rotation.reset}>{IconReset}</IconButton>
+        <IconButton label={t('Reset view')} title={t('Reset view')} onClick={rotation.reset}>{IconReset}</IconButton>
       </Bar>
       <Stage cubeRef={cubeRef} rotation={rotation} view={view} letterMode={drill ? 'off' : letterMode}
              absoluteLetters={absoluteLetters} marks={marks} modeReadout={modeReadout}>

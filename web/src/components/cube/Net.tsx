@@ -1,3 +1,4 @@
+import { useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { stickerColor, stickerLetter } from '../../lib/cube';
 import type { CubeView, Face, FaceStrings, LetterMode } from '../../lib/types';
@@ -16,10 +17,11 @@ interface Props {
 }
 
 export function Net({ view, letterMode, absoluteLetters, compact }: Props) {
+  const t = useT();
   return (
     <div className={cn('grid', compact ? 'grid-cols-[repeat(4,30px)] grid-rows-[repeat(3,30px)] gap-0.5 max-md:grid-cols-[repeat(4,20px)] max-md:grid-rows-[repeat(3,20px)]' : 'grid-cols-[repeat(4,64px)] grid-rows-[repeat(3,64px)] gap-[5px]')}
-         role="img" aria-label="Unfolded cube">
-      {compact ? null : <div className="self-end font-mono text-[10.5px] leading-[1.6] text-ink-3 [grid-area:1/1]">U · top<br />F · front</div>}
+         role="img" aria-label={t('Unfolded cube')}>
+      {compact ? null : <div className="self-end font-mono text-[10.5px] leading-[1.6] text-ink-3 [grid-area:1/1]">U · {t('top')}<br />F · {t('front')}</div>}
       {NET_FACES.map(face => (
         <div key={face} className={cn('grid', compact ? 'grid-cols-[repeat(3,1fr)] grid-rows-[repeat(3,1fr)] gap-px' : 'grid-cols-[repeat(3,20px)] grid-rows-[repeat(3,20px)] gap-0.5')}
              style={{ gridArea: NET_AREA[face] }}>

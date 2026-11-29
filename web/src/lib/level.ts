@@ -1,3 +1,5 @@
+import { t } from '../i18n';
+
 // What a random scramble should have. Pick a mode (easy, medium, hard) or set your own counts:
 // how many cycles and how many flipped edges / twisted corners, edges and corners apart.
 // A count is '' (any) or '0'-'3', where '3' means three or more.
@@ -41,7 +43,7 @@ export const countsOf = (level: Level): Counts => (level.mode === 'custom' ? lev
 export const isAnyLevel = (level: Level) => KEYS.every(k => !countsOf(level)[k]);
 
 /** The button's text: "Level", or "Level: Easy". */
-export const levelLabel = (level: Level) => (isAnyLevel(level) ? 'Level' : `Level: ${MODE_LABEL[level.mode]}`);
+export const levelLabel = (level: Level) => (isAnyLevel(level) ? t('Level') : `${t('Level')}: ${t(MODE_LABEL[level.mode])}`);
 
 /** The query parameters of the counts that are not "any". */
 export function levelParams(level: Level): Record<string, string> {

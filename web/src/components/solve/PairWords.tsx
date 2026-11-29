@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react';
 import { usePairWords } from '../../hooks/usePairWords';
+import { useT } from '../../i18n';
 import { typedPairs } from '../../lib/pairs';
 import { WordInput } from '../pairs/WordInput';
 import { Button } from '../ui/Button';
@@ -17,10 +18,11 @@ interface LineProps {
 }
 
 function Line({ name, text, words, edit, editing, onEdit, onSave, onCancel }: LineProps) {
+  const t = useT();
   const items = typedPairs(text, words);
   return (
     <div>
-      <div className="text-[12px] text-ink-3">{name}</div>
+      <div className="text-[12px] text-ink-3">{t(name)}</div>
       {items.length ? (
         <ul className="m-0 mt-1.5 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0">
           {items.map((p, i) => (
@@ -29,16 +31,16 @@ function Line({ name, text, words, edit, editing, onEdit, onSave, onCancel }: Li
               {editing === i && p.word != null ? (
                 <WordInput code={p.letters} word={p.word} onSave={onSave} onCancel={onCancel} className="w-36 text-[13px]" />
               ) : edit && p.word != null ? (
-                <button type="button" onClick={() => onEdit(i)} title={`Edit the word for ${p.letters}`}
+                <button type="button" onClick={() => onEdit(i)} title={t('Edit the word for {pair}', { pair: p.letters })}
                         className="cursor-text border-0 border-b border-dashed border-ink-3 bg-transparent p-0 text-[13px] text-ink">
                   {p.word}
                 </button>
-              ) : p.word ?? <span className="text-ink-3">no word</span>}
-              {p.lone ? <span className="text-[11px] text-ink-3" title="Single letter: first cell of its row">(first)</span> : null}
+              ) : p.word ?? <span className="text-ink-3">{t('no word')}</span>}
+              {p.lone ? <span className="text-[11px] text-ink-3" title={t('Single letter: first cell of its row')}>({t('first')})</span> : null}
             </li>
           ))}
         </ul>
-      ) : <div className="mt-1 text-[12px] text-ink-3">nothing typed</div>}
+      ) : <div className="mt-1 text-[12px] text-ink-3">{t('nothing typed')}</div>}
     </div>
   );
 }
@@ -52,6 +54,7 @@ export default function PairWords({ edges, corners, fallbackEdges, fallbackCorne
   fallbackEdges: string;
   fallbackCorners: string;
 }) {
+  const t = useT();
   const typed = !!(edges.trim() || corners.trim());
   const { words, message, save: saveWord, clearMessage } = usePairWords();
   const [edit, setEdit] = useState(false);
@@ -67,19 +70,19 @@ export default function PairWords({ edges, corners, fallbackEdges, fallbackCorne
   );
 
   return (
-    <div className="mt-3 flex flex-col gap-3 rounded border border-rule p-3" aria-label="Words for the pairs">
+    <div className="mt-3 flex flex-col gap-3 rounded border border-rule p-3" aria-label={t('Words for the pairs')}>
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11.5px] text-ink-3">
-          {message ? <span role="alert" className="text-bad">{message}</span> : edit ? 'Click a word to edit it. Enter saves, Esc cancels.' : null}
+          {message ? <span role="alert" className="text-bad">{message}</span> : edit ? t('Click a word to edit it. Enter saves, Esc cancels.') : null}
         </span>
         <Button size="sm" variant={edit ? 'active' : 'default'} aria-pressed={edit} onClick={toggle}
-                title="Edit the words; changes are saved in this browser">
-          Edit words
+                title={t('Edit the words; changes are saved in this browser')}>
+          {t('Edit words')}
         </Button>
       </div>
       {line('Edges', typed ? edges : fallbackEdges)}
       {line('Corners', typed ? corners : fallbackCorners)}
-      {typed ? null : <div className="text-[11.5px] text-ink-3">From the computer's solution. Type your own letters above to see their words.</div>}
+      {typed ? null : <div className="text-[11.5px] text-ink-3">{t("From the computer's solution. Type your own letters above to see their words.")}</div>}
     </div>
   );
 }

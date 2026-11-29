@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 import type { Grid } from '../../lib/paint';
 import { averageRgb, classifyScan, SCAN_FRAME, SCAN_ORDER, squareCentre, type Rgb } from '../../lib/scan';
@@ -17,6 +18,7 @@ interface Props {
 
 /** Shows the camera with a 3×3 guide, asks for one face after another and reads their colours. */
 export function ScanPanel({ onDone, onCancel }: Props) {
+  const t = useT();
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState('');
   const [ready, setReady] = useState(false);
@@ -32,9 +34,9 @@ export function ScanPanel({ onDone, onCancel }: Props) {
         const el = video.current;
         if (el) { el.srcObject = s; el.play().then(() => setReady(true), () => setReady(true)); }
       })
-      .catch(() => live && setError('The camera could not be opened. Allow camera access for this site, or paint the cube by hand.'));
+      .catch(() => live && setError(t('The camera could not be opened. Allow camera access for this site, or paint the cube by hand.')));
     return () => { live = false; stream?.getTracks().forEach(t => t.stop()); };
-  }, []);
+  }, []);       // eslint-disable-line react-hooks/exhaustive-deps
 
   const capture = () => {
     const el = video.current;
@@ -63,15 +65,15 @@ export function ScanPanel({ onDone, onCancel }: Props) {
   const css = (c: Rgb) => `rgb(${Math.round(c[0])} ${Math.round(c[1])} ${Math.round(c[2])})`;
   const { start, size } = SCAN_FRAME;
   return (
-    <div className="absolute inset-0 z-20 flex flex-col bg-bg" role="group" aria-label="Scan the cube with the camera">
+    <div className="absolute inset-0 z-20 flex flex-col bg-bg" role="group" aria-label={t('Scan the cube with the camera')}>
       <div className="flex flex-none items-center justify-between border-b border-rule px-5 py-3.5 max-md:px-4">
-        <h2 className="m-0 text-[15px] font-semibold">Scan your cube</h2>
-        <Meta className="text-[12px]">face {step + 1} of 6</Meta>
+        <h2 className="m-0 text-[15px] font-semibold">{t('Scan your cube')}</h2>
+        <Meta className="text-[12px]">{t('face {n} of 6', { n: step + 1 })}</Meta>
       </div>
 
       <div className="flex min-h-0 flex-[1_1_auto] flex-col items-center justify-evenly gap-3 overflow-hidden px-4 py-3">
         <p className="m-0 max-w-[420px] text-center text-[13px] leading-[1.5]">
-          <b>{FACE_NAME[current.face]} face.</b> {current.hold} Fit the cube into the nine squares.
+          <b>{t('{face} face.', { face: t(FACE_NAME[current.face]) })}</b> {t(current.hold)} {t('Fit the cube into the nine squares.')}
         </p>
 
         {error ? <p role="alert" className="m-0 max-w-[420px] text-center font-mono text-[12px] leading-[1.5] text-bad">{error}</p> : (
@@ -83,13 +85,13 @@ export function ScanPanel({ onDone, onCancel }: Props) {
                 <i key={i} className={cn('rounded-[4px] border-2 border-white/90 shadow-[0_0_0_1px_rgba(0,0,0,.5)]', i === 4 && 'bg-white/15')} />
               ))}
             </div>
-            {!ready && <span className="absolute inset-0 grid place-items-center text-[12.5px] text-ink-3">Opening the camera…</span>}
+            {!ready && <span className="absolute inset-0 grid place-items-center text-[12.5px] text-ink-3">{t('Opening the camera…')}</span>}
           </div>
         )}
 
-        <div className="flex gap-1.5" aria-label="Faces scanned so far">
+        <div className="flex gap-1.5" aria-label={t('Faces scanned so far')}>
           {SCAN_ORDER.map(({ face }, n) => (
-            <div key={face} title={FACE_NAME[face]}
+            <div key={face} title={t(FACE_NAME[face])}
                  className={cn('grid gap-px rounded-[3px] p-px [grid-template-columns:repeat(3,9px)] [grid-template-rows:repeat(3,9px)]',
                    n === step ? 'shadow-[0_0_0_2px_var(--color-accent)]' : 'opacity-80')}>
               {Array.from({ length: 9 }, (_, i) => (
@@ -102,10 +104,10 @@ export function ScanPanel({ onDone, onCancel }: Props) {
       </div>
 
       <div className="flex flex-none flex-wrap items-center justify-between gap-2 border-t border-rule px-5 py-3.5 max-md:flex-col-reverse max-md:items-stretch max-md:px-3">
-        <Button onClick={onCancel} className="max-md:h-11">Cancel</Button>
+        <Button onClick={onCancel} className="max-md:h-11">{t('Cancel')}</Button>
         <div className="flex gap-2 max-md:[&>button]:h-11 max-md:[&>button]:flex-1">
-          <Button disabled={step === 0} onClick={() => setShots(s => s.slice(0, -1))}>Retake last</Button>
-          <Button variant="primary" disabled={!ready || Boolean(error)} onClick={capture}>{step === 5 ? 'Scan last face' : 'Scan this face'}</Button>
+          <Button disabled={step === 0} onClick={() => setShots(s => s.slice(0, -1))}>{t('Retake last')}</Button>
+          <Button variant="primary" disabled={!ready || Boolean(error)} onClick={capture}>{step === 5 ? t('Scan last face') : t('Scan this face')}</Button>
         </div>
       </div>
     </div>

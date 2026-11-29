@@ -1,4 +1,5 @@
 import { useRef, useState, type PointerEvent } from 'react';
+import { useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { PHASE_NAME, phaseRuns, type Segment } from '../../lib/solution';
 
@@ -15,6 +16,7 @@ interface Tip { seg: Segment; left: number }
 
 /** Solve timeline: one block per target; hover shows the target, click or drag scrubs. */
 export function Timeline({ segments, pos, total, current, onScrub }: Props) {
+  const t = useT();
   const tape = useRef<HTMLDivElement>(null);
   const scrubbing = useRef(false);
   const [tip, setTip] = useState<Tip | null>(null);
@@ -41,7 +43,7 @@ export function Timeline({ segments, pos, total, current, onScrub }: Props) {
 
   return (
     <div className="relative">
-      <div ref={tape} className="flex cursor-pointer touch-none items-end gap-0.5 pb-0.5" aria-label="Solve timeline"
+      <div ref={tape} className="flex cursor-pointer touch-none items-end gap-0.5 pb-0.5" aria-label={t('Solve timeline')}
            onPointerDown={down} onPointerMove={move} onPointerUp={end} onPointerCancel={end} onPointerLeave={() => setTip(null)}>
         {segments.map((s, i) => {
           const cur = s === current, done = s.end < pos || (s.end === pos && !cur), len = s.end - s.start;
@@ -62,15 +64,15 @@ export function Timeline({ segments, pos, total, current, onScrub }: Props) {
       {tip ? (
         <div className="pointer-events-none absolute -top-[26px] -translate-x-1/2 rounded-[3px] bg-ink px-2 py-0.5 font-mono text-[11px] leading-[normal] whitespace-nowrap text-bg"
              style={{ left: tip.left }}>
-          <b className="font-semibold">{tip.seg.phase === 'parity' ? 'Parity' : tip.seg.letter}</b>
-          {` · ${tip.seg.end - tip.seg.start} moves · ${tip.seg.start + 1}–${tip.seg.end}`}
+          <b className="font-semibold">{tip.seg.phase === 'parity' ? t('Parity') : tip.seg.letter}</b>
+          {` · ${t('{n} moves', { n: tip.seg.end - tip.seg.start })} · ${tip.seg.start + 1}–${tip.seg.end}`}
         </div>
       ) : null}
       <div className="mt-2 flex gap-0.5">
         {phaseRuns(segments).map((run, i) => (
-          <div key={i} title={`${PHASE_NAME[run.phase]} · ${run.moves} moves`} style={{ flexGrow: run.moves }}
+          <div key={i} title={`${t(PHASE_NAME[run.phase])} · ${t('{n} moves', { n: run.moves })}`} style={{ flexGrow: run.moves }}
                className="min-w-0 flex-[1_1_0] overflow-hidden border-t border-line-3 pt-1 font-mono text-[10.5px] leading-[normal] whitespace-nowrap text-ink-3">
-            {run.phase === 'parity' ? 'P' : `${PHASE_NAME[run.phase]} ${run.moves}`}
+            {run.phase === 'parity' ? 'P' : `${t(PHASE_NAME[run.phase])} ${run.moves}`}
           </div>
         ))}
       </div>

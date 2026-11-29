@@ -1,3 +1,4 @@
+import { t, useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 import type { SolutionRow } from '../../lib/solution';
 import type { MemoCycle } from '../../lib/types';
@@ -22,8 +23,9 @@ function letterColors(cycles: MemoCycle[]): string[] {
 
 /** Memo letters in pairs, each underlined in its cycle's colour; an edge target executed as its opposite is underlined (dotted). */
 function MemoLetters({ memo, cycles, rows = [], parity }: { memo: string; cycles: MemoCycle[]; rows?: SolutionRow[]; parity?: boolean }) {
+  const t = useT();
   const letters = memo.replace(/\s+/g, '');
-  if (!letters) return <div className={LETTERS}><span className="text-[14px] tracking-normal text-ink-3">solved</span></div>;
+  if (!letters) return <div className={LETTERS}><span className="text-[14px] tracking-normal text-ink-3">{t('solved')}</span></div>;
   const colors = letterColors(cycles);
   const mark = (k: number) => cn('border-b-2', colors[k]);
   const pairs: number[][] = [];
@@ -37,13 +39,13 @@ function MemoLetters({ memo, cycles, rows = [], parity }: { memo: string; cycles
             {pair.map(k => {
               const exec = rows[k]?.exec;
               return exec ? (
-                <span key={k} title={`Executed as ${exec}`}
+                <span key={k} title={t('Executed as {letter}', { letter: exec })}
                       className={cn(mark(k), 'underline decoration-ink-3 decoration-dotted decoration-[1.5px] underline-offset-[6px]')}>
                   {letters[k]}
                 </span>
               ) : <span key={k} className={mark(k)}>{letters[k]}</span>;
             })}
-            {last ? <Pill>PARITY</Pill> : null}
+            {last ? <Pill>{t('PARITY')}</Pill> : null}
           </span>
         );
       })}
@@ -53,6 +55,7 @@ function MemoLetters({ memo, cycles, rows = [], parity }: { memo: string; cycles
 
 /** "3 cycles · flipped: AQ" under a memo row. */
 function CycleSummary({ memo, cycles, flip }: { memo: string; cycles: MemoCycle[]; flip: string }) {
+  const t = useT();
   const letters = memo.replace(/\s+/g, '');
   const flips: string[] = [];
   let at = 0;
@@ -64,25 +67,26 @@ function CycleSummary({ memo, cycles, flip }: { memo: string; cycles: MemoCycle[
   if (!count && !flips.length) return null;
   return (
     <p className="mt-1.5 text-[11.5px] text-ink-3">
-      {count} {count === 1 ? 'cycle' : 'cycles'}
-      {flips.length ? <> · {flip}: <b className="font-mono text-[11.5px] leading-[normal] font-normal text-accent">{flips.join(' ')}</b></> : null}
+      {count === 1 ? t('{n} cycle', { n: count }) : t('{n} cycles', { n: count })}
+      {flips.length ? <> · {t(flip)}: <b className="font-mono text-[11.5px] leading-[normal] font-normal text-accent">{flips.join(' ')}</b></> : null}
     </p>
   );
 }
 
 /** What the underlines under the memo letters mean. */
 function Legend() {
+  const t = useT();
   return (
-    <ul className="m-0 mt-3.5 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[11.5px] text-ink-3" aria-label="Legend">
+    <ul className="m-0 mt-3.5 flex list-none flex-wrap gap-x-4 gap-y-1.5 p-0 text-[11.5px] text-ink-3" aria-label={t('Legend')}>
       <li className="flex items-center gap-1.5">
         <span aria-hidden className="flex gap-0.5">
           {CYCLE_COLOR.map(c => <i key={c} className={cn('block h-0 w-3 border-b-2', c)} />)}
         </span>
-        one colour per cycle; a flipped edge or twisted corner is a cycle of its own
+        {t('one colour per cycle; a flipped edge or twisted corner is a cycle of its own')}
       </li>
       <li className="flex items-center gap-1.5">
         <i aria-hidden className="block h-0 w-3 border-b-[1.5px] border-dotted border-ink-3" />
-        executed as opposite
+        {t('executed as opposite')}
       </li>
     </ul>
   );
@@ -98,22 +102,23 @@ interface Props {
 }
 
 export function MemoPanel({ edgeMemo, cornerMemo, edgeCycles, cornerCycles, edgeRows, hasParity }: Props) {
+  const t = useT();
   const subs = edgeRows.filter(r => r.exec);
   return (
     <>
     <div className="grid grid-cols-[56px_minmax(0,1fr)] items-baseline gap-y-3.5">
-      <span className="text-[12px] text-ink-3">Edges</span>
+      <span className="text-[12px] text-ink-3">{t('Edges')}</span>
       <div>
         <MemoLetters memo={edgeMemo} cycles={edgeCycles} rows={edgeRows} parity={hasParity} />
         <CycleSummary memo={edgeMemo} cycles={edgeCycles} flip="flipped" />
         {subs.length ? (
           <p className="mt-1.5 text-[11.5px] text-ink-3">
             <b className="font-mono text-[11.5px] leading-[normal] font-normal text-ink-2">{subs.map(r => `${r.letter} → ${r.exec}`).join('  ')}</b>
-            {'  even position, executed as opposite'}
+            {`  ${t('even position, executed as opposite')}`}
           </p>
         ) : null}
       </div>
-      <span className="text-[12px] text-ink-3">Corners</span>
+      <span className="text-[12px] text-ink-3">{t('Corners')}</span>
       <div>
         <MemoLetters memo={cornerMemo} cycles={cornerCycles} />
         <CycleSummary memo={cornerMemo} cycles={cornerCycles} flip="twisted" />
@@ -125,4 +130,4 @@ export function MemoPanel({ edgeMemo, cornerMemo, edgeCycles, cornerCycles, edge
 }
 
 export const memoTargets = (edgeMemo: string, cornerMemo: string) =>
-  `${edgeMemo.replace(/\s+/g, '').length} + ${cornerMemo.replace(/\s+/g, '').length} targets`;
+  t('{edges} + {corners} targets', { edges: edgeMemo.replace(/\s+/g, '').length, corners: cornerMemo.replace(/\s+/g, '').length });

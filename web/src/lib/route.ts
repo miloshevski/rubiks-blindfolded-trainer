@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { t } from '../i18n';
 import type { AppMode } from './types';
 
 /** One page per mode, addressed by its slug. */
@@ -22,6 +23,9 @@ export const PAGE_TITLE: Record<AppMode, string> = {
   pairs: 'Blindfold letter pairs: a 576-word dictionary',
   timer: 'Blindfold cube timer with averages',
 };
+
+/** The tab title of a page, in the current language. */
+export const pageTitle = (mode: AppMode) => t(PAGE_TITLE[mode]);
 
 const MODES = Object.keys(MODE_PATH) as AppMode[];
 

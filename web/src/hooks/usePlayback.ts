@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react';
 import type { CubeHandle } from '../components/cube/Cube3D';
+import { t } from '../i18n';
 import { frameSegments, rowSegments, type Segment, type SolutionRow } from '../lib/solution';
 import type { CheckResult, CubeData, CubeView, Frame } from '../lib/types';
 import { useLatest } from './useLatest';
@@ -57,8 +58,8 @@ export function usePlayback({ current, practice, refRows, speed, cube }: Args) {
     if (playingRef.current) { pause(); return; }
     if (!latest.current.current) return;
     const fr = framesOf(sourceRef.current);
-    if (!fr) { setStatus({ text: 'Server is outdated: restart python3 -m bld.server', tone: 'bad' }); return; }
-    if (!fr.length) { setStatus({ text: 'No moves to play' }); return; }
+    if (!fr) { setStatus({ text: t('Server is outdated: restart python3 -m bld.server'), tone: 'bad' }); return; }
+    if (!fr.length) { setStatus({ text: t('No moves to play') }); return; }
     if (posRef.current >= fr.length) show(0);
     setStatus(null);
     const mine = ++token.current;
@@ -73,9 +74,9 @@ export function usePlayback({ current, practice, refRows, speed, cube }: Args) {
     }
     setPlaying(false);
     const p = latest.current.practice;
-    if (sourceRef.current === 'ref') setStatus({ text: `Done: ${fr.length} moves, cube solved`, tone: 'ok' });
+    if (sourceRef.current === 'ref') setStatus({ text: t('Done: {n} moves, cube solved', { n: fr.length }), tone: 'ok' });
     else setStatus({
-      text: `Your solution: ${fr.length} moves, ${p?.correct ? 'cube solved' : 'cube NOT solved'}`,
+      text: t(p?.correct ? 'Your solution: {n} moves, cube solved' : 'Your solution: {n} moves, cube NOT solved', { n: fr.length }),
       tone: p?.correct ? 'ok' : 'bad',
     });
   }, [cube, framesOf, latest, pause, setPlaying, show]);

@@ -1,5 +1,6 @@
 import { memo, useCallback, useMemo, useRef, useState, type MouseEvent, type PointerEvent, type Ref } from 'react';
 import { usePairWords } from '../../hooks/usePairWords';
+import { useT } from '../../i18n';
 import { cn } from '../../lib/cn';
 import { FACE_COLOR, SPEFFZ_LETTERS as LETTERS } from '../../lib/cube';
 import type { Face } from '../../lib/types';
@@ -95,6 +96,7 @@ interface Props {
 
 /** Letter-pair dictionary: all 576 pairs AA–XX, first letter down the side, second across the top. */
 export function PairsPanel({ filterRef }: Props) {
+  const t = useT();
   const [filter, setFilter] = useState('');
   const [at, setAt] = useState<[number, number] | null>(null);
   const { words, edited, message, save: saveWord, reset, exportFile, importFile, clearMessage } = usePairWords();
@@ -127,27 +129,27 @@ export function PairsPanel({ filterRef }: Props) {
   };
 
   return (
-    <section className="flex min-h-0 min-w-0 flex-col [grid-area:pairs]" aria-label="Letter pairs">
-      <Bar title="Letter pairs" rightClassName="min-w-0 flex-[0_1_320px] max-lg:flex-[1_0_100%]"
+    <section className="flex min-h-0 min-w-0 flex-col [grid-area:pairs]" aria-label={t('Letter pairs')}>
+      <Bar title={t('Letter pairs')} rightClassName="min-w-0 flex-[0_1_320px] max-lg:flex-[1_0_100%]"
            meta={<Meta>
-             <span aria-live="polite">{found == null ? '576 pairs' : `${found} match${found === 1 ? '' : 'es'}`}</span>
-             {edited > 0 ? <span> · {edited} edited</span> : null}
-             <span className="max-md:hidden"> · first letter down, second across</span>
-             {editMode ? <span> · click a word to edit, Enter saves, Esc cancels</span> : null}
+             <span aria-live="polite">{found == null ? t('576 pairs') : found === 1 ? t('{n} match', { n: found }) : t('{n} matches', { n: found })}</span>
+             {edited > 0 ? <span> · {t('{n} edited', { n: edited })}</span> : null}
+             <span className="max-md:hidden"> · {t('first letter down, second across')}</span>
+             {editMode ? <span> · {t('click a word to edit, Enter saves, Esc cancels')}</span> : null}
              {message ? <span role="alert" className="text-bad"> · {message}</span> : null}
            </Meta>}>
         <Button size="sm" variant={editMode ? 'active' : 'default'} aria-pressed={editMode} onClick={toggleEdit}
-                title="Edit the words; changes are saved in this browser">
-          Edit words
+                title={t('Edit the words; changes are saved in this browser')}>
+          {t('Edit words')}
         </Button>
-        <Button size="sm" onClick={exportFile} title="Download all the words as a file you can keep">Export</Button>
-        <Button size="sm" onClick={() => fileInput.current?.click()} title="Load words from an exported file">Import</Button>
-        <input ref={fileInput} type="file" accept="application/json,.json" hidden aria-label="Import pair words"
+        <Button size="sm" onClick={exportFile} title={t('Download all the words as a file you can keep')}>{t('Export')}</Button>
+        <Button size="sm" onClick={() => fileInput.current?.click()} title={t('Load words from an exported file')}>{t('Import')}</Button>
+        <input ref={fileInput} type="file" accept="application/json,.json" hidden aria-label={t('Import pair words')}
                onChange={e => { const f = e.target.files?.[0]; e.target.value = ''; if (f) importFile(f); }} />
-        {edited > 0 && <Button size="sm" onClick={() => { if (confirm(`Put all ${edited} edited words back to the defaults?`)) reset(); }}
-                               title="Forget your edits and use the default words">Reset</Button>}
-        <input ref={filterRef} className={INPUT} type="search" placeholder="Filter: word or pair, e.g. mo" autoComplete="off"
-               spellCheck={false} aria-label="Filter letter pairs" value={filter} onChange={e => setFilter(e.target.value)} />
+        {edited > 0 && <Button size="sm" onClick={() => { if (confirm(t('Put all {n} edited words back to the defaults?', { n: edited }))) reset(); }}
+                               title={t('Forget your edits and use the default words')}>{t('Reset')}</Button>}
+        <input ref={filterRef} className={INPUT} type="search" placeholder={t('Filter: word or pair, e.g. mo')} autoComplete="off"
+               spellCheck={false} aria-label={t('Filter letter pairs')} value={filter} onChange={e => setFilter(e.target.value)} />
       </Bar>
       <div className="flex-[1_1_auto] overflow-auto">
         {/* 44px for the row letters + 24 columns of at least 88px: scrolls sideways on narrower screens */}
@@ -156,7 +158,7 @@ export function PairsPanel({ filterRef }: Props) {
           <thead>
             <tr>
               <th scope="col" className="sticky top-0 left-0 z-30 h-9 w-11 min-w-11 border-r border-b border-rule bg-bg p-0 text-center font-mono text-[9px] leading-[1.15] font-normal text-ink-3">
-                1st ↓<br />2nd →
+                {t('1st ↓')}<br />{t('2nd →')}
               </th>
               {LETTERS.map((l, c) => <Head key={l} i={c} scope="col" hot={at?.[1] === c} />)}
             </tr>
