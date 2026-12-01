@@ -8,13 +8,10 @@ import { FACES, type Face } from './types';
 export type Rgb = readonly [number, number, number];
 
 /** The faces in the order they are shown to the camera, and how to hold the cube for each. */
-export const SCAN_ORDER: readonly { face: Face; hold: string }[] = [
-  { face: 'F', hold: 'Green centre facing you, white centre on top.' },
-  { face: 'R', hold: 'Red centre facing you, white centre on top.' },
-  { face: 'B', hold: 'Blue centre facing you, white centre on top.' },
-  { face: 'L', hold: 'Orange centre facing you, white centre on top.' },
-  { face: 'U', hold: 'White centre facing you, blue centre on top.' },
-  { face: 'D', hold: 'Yellow centre facing you, green centre on top.' },
+export const SCAN_ORDER: readonly { face: Face; top: Face }[] = [
+  { face: 'F', top: 'U' }, { face: 'R', top: 'U' },
+  { face: 'B', top: 'U' }, { face: 'L', top: 'U' },
+  { face: 'U', top: 'B' }, { face: 'D', top: 'F' },
 ];
 
 /** Where the nine squares sit inside the square camera view, as fractions of its side. */

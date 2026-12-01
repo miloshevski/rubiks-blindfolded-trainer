@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { oneOf, useStoredState } from '../../hooks/useStoredState';
 import { cn } from '../../lib/cn';
+import { useCubeSettings } from '../../hooks/useCubeSettings';
 import { FACE_COLOR } from '../../lib/cube';
 import { blankGrid, colourCounts, gridFromFacelets, paintedScramble, solvedGrid, type Grid } from '../../lib/paint';
 import { FACES, type CubeView, type Face } from '../../lib/types';
@@ -12,12 +13,7 @@ import { ScanPanel } from './ScanPanel';
 // Unfolded cube: U above F, then L F R B across, D below F.
 const NET_AREA: Record<Face, string> = { U: '1 / 2', L: '2 / 1', F: '2 / 2', R: '2 / 3', B: '2 / 4', D: '3 / 2' };
 const NET_FACES: readonly Face[] = ['U', 'L', 'F', 'R', 'B', 'D'];
-// The colours in the order of the number keys: white, green, red, blue, orange, yellow.
-const PALETTE: readonly { face: Face; name: string }[] = [
-  { face: 'U', name: 'White' }, { face: 'F', name: 'Green' }, { face: 'R', name: 'Red' },
-  { face: 'B', name: 'Blue' }, { face: 'L', name: 'Orange' }, { face: 'D', name: 'Yellow' },
-];
-const NAME = Object.fromEntries(PALETTE.map(p => [p.face, p.name])) as Record<Face, string>;
+const PALETTE_FACES: readonly Face[] = ['U', 'F', 'R', 'B', 'L', 'D'];
 type Method = 'chooser' | 'palette';
 const METHODS: readonly SegOption<Method>[] = [
   { value: 'palette', label: 'Pick a colour', title: 'Pick a colour, then tap or drag over the stickers' },
@@ -50,6 +46,8 @@ interface Props {
 
 /** Paint a cube by hand: tap a sticker, tap the colour it has on your cube, then solve it. */
 export function PaintDialog({ start, onSolve, onClose }: Props) {
+  const { names: NAME } = useCubeSettings();
+  const PALETTE = PALETTE_FACES.map(face => ({ face, name: NAME[face] }));
   const dialog = useRef<HTMLDialogElement>(null);
   const net = useRef<HTMLDivElement>(null);
   const [grid, setGrid] = useState<Grid>(blankGrid);
@@ -236,7 +234,7 @@ export function PaintDialog({ start, onSolve, onClose }: Props) {
       <div className="flex min-h-0 flex-[1_1_auto] flex-col items-center justify-center gap-4 overflow-hidden px-5 py-4 max-md:px-3 md:flex-row md:gap-8" onClick={() => setOpen(null)}>
         <div className="flex w-full flex-col items-center gap-3 md:order-last md:w-[230px] md:flex-none md:items-stretch" onClick={e => e.stopPropagation()}>
           <p className="m-0 text-center text-[13px] leading-[1.55] text-ink-3 md:text-left">
-            Hold your cube with white on top and green in front, then colour every sticker the way yours looks.
+            Hold your cube with {NAME.U} on top and {NAME.F} in front, then colour every sticker the way yours looks.
           </p>
           <Segmented options={METHODS} value={method} onChange={m => { setMethod(m); setOpen(null); }} label="How to paint" className="self-center md:self-start" />
           <p className="m-0 text-center text-[12.5px] leading-[1.55] text-ink-3 md:text-left">

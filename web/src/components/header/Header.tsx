@@ -1,4 +1,6 @@
-import type { MouseEvent, ReactNode } from 'react';
+import { useState, type MouseEvent, type ReactNode } from 'react';
+import { CubeSettingsDialog } from '../settings/CubeSettingsDialog';
+import { Button } from '../ui/Button';
 import { cn } from '../../lib/cn';
 import { MODE_PATH, navigate, useMode } from '../../lib/route';
 import type { AppMode, ParityAlg } from '../../lib/types';
@@ -35,6 +37,7 @@ interface Props {
 /** Command bar: the brand, the page switch, and whatever controls the current page adds. */
 export function Header({ children }: Props) {
   const mode = useMode();
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const goTo = (e: MouseEvent<HTMLAnchorElement>, to: AppMode) => {
     if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;   // new-tab clicks stay real links
     e.preventDefault();
@@ -54,7 +57,9 @@ export function Header({ children }: Props) {
           </a>
         ))}
       </nav>
+      <Button size="sm" onClick={() => setSettingsOpen(true)}>Cube settings</Button>
       {children}
+      {settingsOpen && <CubeSettingsDialog onClose={() => setSettingsOpen(false)} />}
     </header>
   );
 }

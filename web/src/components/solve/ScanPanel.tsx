@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useCubeSettings } from '../../hooks/useCubeSettings';
 import { cn } from '../../lib/cn';
 import type { Grid } from '../../lib/paint';
 import { averageRgb, classifyScan, SCAN_FRAME, SCAN_ORDER, squareCentre, type Rgb } from '../../lib/scan';
@@ -17,6 +18,7 @@ interface Props {
 
 /** Shows the camera with a 3×3 guide, asks for one face after another and reads their colours. */
 export function ScanPanel({ onDone, onCancel }: Props) {
+  const { names } = useCubeSettings();
   const video = useRef<HTMLVideoElement>(null);
   const [error, setError] = useState('');
   const [ready, setReady] = useState(false);
@@ -71,7 +73,7 @@ export function ScanPanel({ onDone, onCancel }: Props) {
 
       <div className="flex min-h-0 flex-[1_1_auto] flex-col items-center justify-evenly gap-3 overflow-hidden px-4 py-3">
         <p className="m-0 max-w-[420px] text-center text-[13px] leading-[1.5]">
-          <b>{FACE_NAME[current.face]} face.</b> {current.hold} Fit the cube into the nine squares.
+          <b>{FACE_NAME[current.face]} face.</b> {names[current.face]} centre facing you, {names[current.top]} centre on top. Fit the cube into the nine squares.
         </p>
 
         {error ? <p role="alert" className="m-0 max-w-[420px] text-center font-mono text-[12px] leading-[1.5] text-bad">{error}</p> : (
