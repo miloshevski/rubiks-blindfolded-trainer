@@ -1,0 +1,57 @@
+# Install in nginx's http context (e.g. /etc/nginx/conf.d/bld.conf).
+# Adjust the hostname and certificate paths before enabling; run nginx -t first.
+# Python stays on loopback. Only nginx's ports 80/443 should be publicly reachable.
+limit_req_zone $binary_remote_addr zone=bld_api:10m rate=2r/s;
+limit_conn_zone $binary_remote_addr zone=bld_client:10m;
+
+server {
+    listen 80;
+    server_name 3bld.xyz www.3bld.xyz;
+    # Use a fixed authority, never the user-supplied Host header.
+    return 301 https://3bld.xyz$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name 3bld.xyz www.3bld.xyz;
+    ssl_certificate /etc/letsencrypt/live/3bld.xyz/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/3bld.xyz/privkey.pem;
+    ssl_protocols TLSv1.2 TLSv1.3;
+    server_tokens off;
+
+    # No includeSubDomains/preload: those need a separate review of other hosts.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    client_max_body_size 10k;
+    client_header_timeout 10s;
+    client_body_timeout 10s;
+    send_timeout 15s;
+    keepalive_timeout 15s;
+    limit_conn bld_client 20;
+    limit_conn_status 429;
+    limit_req_status 429;
+
+    # Avoid recording scramble/memo query strings in access logs.
+    access_log off;
+
+    location /api/ {
+        limit_req zone=bld_api burst=10 nodelay;
+        proxy_pass http://127.0.0.1:8010;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 15s;
+        proxy_send_timeout 10s;
+        proxy_request_buffering on;
+        proxy_buffering on;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:8010;
+        proxy_set_header Host $host;
+        proxy_set_header Connection "";
+        proxy_connect_timeout 2s;
+        proxy_read_timeout 15s;
+        proxy_send_timeout 10s;
+        proxy_request_buffering on;
+        proxy_buffering on;
+    }
+}

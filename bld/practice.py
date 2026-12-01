@@ -11,9 +11,17 @@ from .cube import (CORNER, EDGE, apply_algs, centers_solved, home_letter, is_sol
                    slot_name)
 
 
+MAX_MEMO_TARGETS = 64
+MAX_MEMO_TEXT = 1024
+
+
 def normalize(text):
     """'hj DF  ab' -> 'HJDFAB'.  Spaces are ignored, case does not matter."""
+    if text is not None and (not isinstance(text, str) or len(text) > MAX_MEMO_TEXT):
+        raise ValueError("the memo text is too long or is not text")
     letters = "".join((text or "").split()).upper()
+    if len(letters) > MAX_MEMO_TARGETS:
+        raise ValueError(f"the memo is too long ({MAX_MEMO_TARGETS} targets at most)")
     bad = sorted({c for c in letters if c not in LETTERS})
     if bad:
         raise ValueError(f"not a letter A-X: {' '.join(bad)}")

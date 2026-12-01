@@ -30,5 +30,11 @@ jobs:
           npm ci --prefix web
           npm run build --prefix web
 
+      - name: Dependency security audit
+        run: npm audit --prefix web --audit-level=high
+
+      - name: Frontend tests
+        run: npm test --prefix web
+
       - name: Python tests
         run: python -m unittest discover -s tests -q

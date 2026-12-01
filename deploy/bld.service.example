@@ -1,0 +1,32 @@
+# Create a dedicated bld user and make /opt/bld readable, not writable, by it.
+[Unit]
+Description=Blindfold Trainer
+After=network.target
+
+[Service]
+Type=simple
+User=bld
+Group=bld
+WorkingDirectory=/opt/bld
+Environment=SITE_URL=https://3bld.xyz
+Environment=PYTHONDONTWRITEBYTECODE=1
+ExecStart=/usr/bin/python3 -m bld.server 8010
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+CapabilityBoundingSet=
+UMask=0077
+TasksMax=64
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

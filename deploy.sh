@@ -46,6 +46,10 @@ if [ "$skip_tests" -eq 0 ]; then
 fi
 say "Building web app"
 npm ci --prefix web --no-audit --no-fund --loglevel=error
+npm audit --prefix web --audit-level=high
+if [ "$skip_tests" -eq 0 ]; then
+  npm test --prefix web
+fi
 npm run --prefix web --silent build
 [ -f web/dist/index.html ] || die "build produced no web/dist/index.html"
 

@@ -1,6 +1,7 @@
 """JSON payloads of the web API: one scramble and its solution, a typed solution check,
 and the full algorithm list.  Pure functions; ``server.py`` does the HTTP side."""
 import random
+import time
 
 from . import pairs
 from .constants import (CORNER_BUFFER_LETTERS, CORNER_NAMES, CORNER_SETUP, DEFAULT_PARITY,
@@ -23,6 +24,8 @@ MAX_SCRAMBLE_MOVES = 300     # a real scramble has about 20; this only keeps a b
 
 def _clean(scramble):
     """Scramble with runs of whitespace collapsed to single spaces; ValueError if it is absurdly long."""
+    if not isinstance(scramble, str) or len(scramble) > 4096:
+        raise ValueError("the scramble text is too long or is not text")
     moves = scramble.split()
     if len(moves) > MAX_SCRAMBLE_MOVES:
         raise ValueError(f"the scramble is too long ({MAX_SCRAMBLE_MOVES} moves at most)")
@@ -34,6 +37,7 @@ UNREACHABLE = ("this cube cannot be solved: a single edge is flipped, a single c
 
 
 MAX_COUNT = 3          # a wanted count of 3 means "3 or more"
+MAX_SEARCH_SECONDS = 2.0
 MAX_TRIES = 4000       # random scrambles tried for the wanted counts (about two seconds at the most)
 WANT_KEYS = ("edge_cycles", "edge_flips", "corner_cycles", "corner_twists")
 
@@ -62,7 +66,10 @@ def _check_want(want):
 def wanted_scramble(want, rng, parity=DEFAULT_PARITY):
     """A random scramble whose memo has the wanted counts (see ``piece_counts``; ``None`` = any), found
     by trying random scrambles until one fits."""
+    deadline = time.monotonic() + MAX_SEARCH_SECONDS
     for _ in range(MAX_TRIES):
+        if time.monotonic() >= deadline:
+            break
         scramble = random_scramble(rng=rng)
         if _fits(piece_counts(solve(apply_alg(solved_state(), scramble), parity_number=parity)), want):
             return scramble
@@ -106,8 +113,8 @@ def check_payload(scramble, edges, corners, parity_number=None):
         raise ValueError("no scramble")
     if parity_number is not None:
         _check_parity(parity_number)
-    state = scramble_state(_clean(scramble))
     steps = user_steps(edges, corners, parity_number)
+    state = scramble_state(_clean(scramble))
     result = check(state, steps)
     result["edges"] = normalize(edges)
     result["corners"] = normalize(corners)
