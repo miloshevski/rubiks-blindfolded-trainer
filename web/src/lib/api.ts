@@ -1,4 +1,4 @@
-import { ANY_LEVEL, levelParams, type Level } from './level';
+import { ANY_LEVEL, levelParams, type Level } from './level.ts';
 import type { AlgData, CheckResult, CubeData, DemoData, ParityAlg } from './types';
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
@@ -8,8 +8,14 @@ async function getJson<T>(path: string, params?: Record<string, string>): Promis
   const url = params ? `${path}?${new URLSearchParams(params)}` : path;
   try {
     const res = await fetch(url);
-    const body = await res.json();
-    return res.ok ? { ok: true, data: body as T } : { ok: false, error: body.error ?? `HTTP ${res.status}` };
+    // The reverse proxy may reject an overloaded request with an HTML error page.
+    const body = await res.json().catch(() => null);
+    if (!res.ok) {
+      const fallback = res.status === 429 ? 'Too many requests. Wait a moment and try again.'
+        : res.status === 503 ? 'The server is busy. Try again shortly.' : `HTTP ${res.status}`;
+      return { ok: false, error: typeof body?.error === 'string' ? body.error : fallback };
+    }
+    return body == null ? { ok: false, error: 'The server returned an invalid response.' } : { ok: true, data: body as T };
   } catch (err) {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
