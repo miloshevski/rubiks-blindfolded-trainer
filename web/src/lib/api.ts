@@ -1,5 +1,5 @@
 import { ANY_LEVEL, levelParams, type Level } from './level.ts';
-import type { AlgData, CheckResult, CubeData, DemoData, ParityAlg } from './types';
+import type { AlgData, CheckResult, CubeData, DemoData, MemoInspection, MemoResult, ParityAlg } from './types';
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; error: string };
 
@@ -48,4 +48,14 @@ export function fetchDemo(kind: 'edge' | 'corner', letter: string) {
 /** A scramble's edge or corner execution, target by target. */
 export function fetchSolveDemo(scramble: string, part: 'edges' | 'corners') {
   return getJson<DemoData>('/api/demo', { scramble, part });
+}
+
+
+export function fetchMemoInspection(parity: ParityAlg, level: Level) {
+  return getJson<MemoInspection>('/api/memo-cube', { parity, ...levelParams(level) });
+}
+
+/** Raw traced letters; the server applies M2 substitutions and parity automatically. */
+export function checkMemo(scramble: string, edges: string, corners: string, parity: ParityAlg) {
+  return getJson<MemoResult>('/api/memo-check', { scramble, edges, corners, parity_alg: parity });
 }

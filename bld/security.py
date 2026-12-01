@@ -32,7 +32,7 @@ MAX_QUERY_FIELDS = 16
 MAX_BODY_BYTES = 10_000
 SOCKET_TIMEOUT = 10
 MAX_CONNECTIONS = 32
-COMPUTE_ENDPOINTS = frozenset(("/api/cube", "/api/check", "/api/demo"))
+COMPUTE_ENDPOINTS = frozenset(("/api/cube", "/api/check", "/api/demo", "/api/memo-check", "/api/memo-cube"))
 
 
 class ComputeBudget:

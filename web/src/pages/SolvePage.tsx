@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CubeHandle } from '../components/cube/Cube3D';
 import { SolveControls } from '../components/header/SolveControls';
 import { Workbench } from '../components/layout/Workbench';
@@ -20,6 +20,9 @@ import { PaintDialog } from '../components/solve/PaintDialog';
 import { ANY_LEVEL, LEVEL_CODEC } from '../lib/level';
 import { parseSolution } from '../lib/solution';
 import type { LetterMode } from '../lib/types';
+import { Button } from '../components/ui/Button';
+
+const MemoTrainingDialog = lazy(() => import('../components/memo/MemoTrainingDialog'));
 
 const LETTER_CODEC = oneOf<LetterMode>('off', 'absolute', 'relative');
 const SPEED_CODEC = oneOf<Speed>('2', '5', '10');
@@ -55,6 +58,7 @@ export default function SolvePage() {
   const fav = useFavorites();
   const [favOpen, setFavOpen] = useState(false);
   const [paintOpen, setPaintOpen] = useState(false);
+  const [memoOpen, setMemoOpen] = useState(false);
 
   const sections = useMemo(() => (current ? parseSolution(current.solution) : []), [current]);
   const refRows = useMemo(() => sections.flatMap(s => s.rows), [sections]);
@@ -84,10 +88,13 @@ export default function SolvePage() {
   });
 
   const controls = (
+    <>
     <SolveControls scramble={scramble} onScramble={setScramble} error={error} onApply={apply} onRandom={random} level={level} onOpenLevel={() => setLevelOpen(true)} loaded={current?.scramble ?? null}
                    saved={fav.has(current?.scramble ?? null)} favoriteCount={fav.favorites.length}
                    onToggleSaved={() => current && fav.toggle(current.scramble)} onOpenFavorites={() => setFavOpen(true)} onPaint={() => setPaintOpen(true)}
                    parity={parity} onParity={changeParity} />
+    <Button size="sm" onClick={() => { pause(); setMemoOpen(true); }}>Memo training</Button>
+    </>
   );
 
   return (
@@ -101,6 +108,7 @@ export default function SolvePage() {
       <SolutionSheet tab={tab} sections={sections} parityAlg={parity} moveCount={current ? current.frames.length : null}
                      verified={current ? current.verified : null} solutionText={current?.solution ?? ''}
                      pos={playback.pos} source={playback.source} playing={playback.playing} onJump={jumpToRow} />
+      {memoOpen && <Suspense fallback={null}><MemoTrainingDialog parity={parity} level={level} onClose={() => setMemoOpen(false)} /></Suspense>}
       {levelOpen ? <LevelDialog level={level} onChange={setLevel} onDraw={() => randomAt(level)} onClose={() => setLevelOpen(false)} /> : null}
       {paintOpen ? <PaintDialog start={current} onSolve={paint} onClose={() => setPaintOpen(false)} /> : null}
       {favOpen ? <FavoritesDialog favorites={fav.favorites} onLoad={open} onRemove={fav.remove} onClose={() => setFavOpen(false)} /> : null}

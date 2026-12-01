@@ -170,5 +170,20 @@ class HttpSecurity(unittest.TestCase):
         self.assertIn("too long", json.loads(body)["error"])
 
 
+    def test_training_endpoints_follow_the_same_security_limits(self):
+        for endpoint in ('/api/memo-cube', '/api/memo-check'):
+            self.assertIn(endpoint, security.COMPUTE_ENDPOINTS)
+            self.assertEqual(self.request(endpoint, {"Sec-Fetch-Site": "cross-site"})[0], 403)
+            with patch.object(self.httpd, 'compute_budget', security.ComputeBudget(burst=0)):
+                self.assertEqual(self.request(endpoint)[0], 429)
+        status, headers, body = self.request('/api/memo-cube?seed=1')
+        self.assertEqual(status, 200)
+        self.assertEqual(headers['Cache-Control'], 'no-store')
+        self.assertNotIn('edge_memo', json.loads(body))
+        status, _, body = self.request('/api/memo-check?scramble=R&edges=' + 'B' * 65)
+        self.assertEqual(status, 400)
+        self.assertIn('too long', json.loads(body)['error'])
+
+
 if __name__ == "__main__":
     unittest.main()

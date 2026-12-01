@@ -9,6 +9,7 @@ from .constants import (CORNER_BUFFER_LETTERS, CORNER_NAMES, CORNER_SETUP, DEFAU
                         EDGE_SWAP_MOVE, LETTERS, OPPOSITE, PARITY_ALGS, Y_PERM)
 from .cube import CORNER, EDGE, apply_alg, invert_alg, random_scramble, slot_index, solved_state
 from .paint import is_painted, scramble_state
+from .memo import check_memo
 from .practice import check, normalize, user_steps
 from .render import ABSOLUTE_LETTERS, facelets, sticker_cell, sticker_letters
 from .solver import format_solution, pair_up, solve, verify
@@ -76,7 +77,7 @@ def wanted_scramble(want, rng, parity=DEFAULT_PARITY):
     raise ValueError("no scramble with those settings turned up; loosen one of them and try again")
 
 
-def build_payload(scramble=None, seed=None, parity=DEFAULT_PARITY, want=None):
+def build_payload(scramble=None, seed=None, parity=DEFAULT_PARITY, want=None, *, inspection_only=False):
     """Everything the page needs for one scramble.  Raises ValueError on bad input.
     ``want`` ({setting: count or None}) only applies to a random scramble (none given): see ``wanted_scramble``."""
     _check_parity(parity)
@@ -91,6 +92,9 @@ def build_payload(scramble=None, seed=None, parity=DEFAULT_PARITY, want=None):
     verified = verify(scramble, solution)
     if is_painted(scramble) and not verified:
         raise ValueError(UNREACHABLE)
+    if inspection_only:
+        return {"scramble": scramble, "facelets": facelets(state), "letters": None,
+                "absolute_letters": ABSOLUTE_LETTERS}
     return {
         "scramble": scramble,
         "facelets": facelets(state),
@@ -239,11 +243,11 @@ def _api_demo(first):
     return demo_payload(first("kind"), first("letter"))
 
 
-def _api_cube(first):
+def _api_cube(first, *, inspection_only=False):
     seed = first("seed")
     want = {key: int(first(key)) if first(key) else None for key in WANT_KEYS}
     return build_payload(first("scramble", None), int(seed) if seed else None,
-                         int(first("parity", DEFAULT_PARITY)), want)
+                         int(first("parity", DEFAULT_PARITY)), want, inspection_only=inspection_only)
 
 
 def _api_check(first):
@@ -251,9 +255,25 @@ def _api_check(first):
     return check_payload(first("scramble"), first("edges"), first("corners"), parity)
 
 
+def _api_memo_cube(first):
+    # Reuse the existing generator/verification; never send answers before recall.
+    return _api_cube(first, inspection_only=True)
+
+
+def _api_memo_check(first):
+    parity = int(first("parity_alg", DEFAULT_PARITY))
+    _check_parity(parity)
+    # Validate text before constructing or solving any cube.
+    edges, corners = normalize(first("edges")), normalize(first("corners"))
+    scramble = _clean(first("scramble"))
+    if not scramble:
+        raise ValueError("no scramble")
+    return check_memo(scramble_state(scramble), edges, corners, parity)
+
+
 # Endpoint -> handler(first), where first(key, default="") reads one query parameter.
 API = {"/api/cube": _api_cube, "/api/check": _api_check, "/api/algs": lambda first: algs_payload(),
-       "/api/demo": _api_demo,
+       "/api/demo": _api_demo, "/api/memo-check": _api_memo_check, "/api/memo-cube": _api_memo_cube,
        "/api/pairs": lambda first: pairs.load_pairs()}
 
 

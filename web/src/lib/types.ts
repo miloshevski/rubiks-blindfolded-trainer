@@ -88,3 +88,25 @@ export interface AlgData {
 export type ParityAlg = '1' | '2';
 export type LetterMode = 'off' | 'absolute' | 'relative';
 export type AppMode = 'solve' | 'drill' | 'algs' | 'pairs' | 'timer' | 'home' | 'tutorial';
+
+
+/** Memo training loads only the inspection view; answers arrive after submission. */
+export interface MemoInspection extends CubeView {
+  scramble: string;
+  absolute_letters: FaceStrings;
+}
+export interface MemoGrade {
+  correct: boolean;
+  exact: boolean;
+  entered: string;
+  reference: string;
+  execution: string;
+  first_difference: number | null;
+}
+export interface MemoResult {
+  correct: boolean;
+  edges: MemoGrade;
+  corners: MemoGrade;
+  parity_required: boolean;
+  execution_letters_entered: boolean;
+}
