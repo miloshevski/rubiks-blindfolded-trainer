@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from bld.api import MAX_COUNT, WANT_KEYS, build_payload, piece_counts
+from bld.api import MAX_COUNT, WANT_KEYS, _check_want, _fits, build_payload, piece_counts
 from bld.cube import apply_alg, solved_state
 from bld.solver import solve
 
@@ -60,6 +60,67 @@ class Settings(unittest.TestCase):
                 build_payload(None, 1, 1, {k: MAX_COUNT for k in WANT_KEYS})
         finally:
             api.MAX_TRIES = old
+
+
+    def test_exact_three_does_not_accept_four_but_legacy_three_does(self):
+        counts = dict.fromkeys(WANT_KEYS, 0)
+        for key in ('edge_flips', 'corner_twists'):
+            counts[key] = 4
+            self.assertFalse(_fits(counts, {key: 'exact:3'}))
+            self.assertTrue(_fits(counts, {key: 3}))
+            self.assertTrue(_fits(counts, {key: 'exact:4'}))
+            counts[key] = 0
+
+    def test_at_least_one_excludes_zero_without_requiring_a_specific_number(self):
+        for key in ('edge_flips', 'corner_twists'):
+            for count in range(5):
+                counts = dict.fromkeys(WANT_KEYS, 0)
+                counts[key] = count
+                self.assertEqual(_fits(counts, {key: 'min:1'}), count >= 1)
+
+    def test_new_orientation_filters_generate_matching_scrambles(self):
+        for key in ('edge_flips', 'corner_twists'):
+            for wanted in ('min:1', 'exact:3'):
+                payload = build_payload(None, 1, 1, {key: wanted})
+                count = counts_of(payload['scramble'])[key]
+                if wanted == 'exact:3':
+                    self.assertEqual(count, 3)
+                else:
+                    self.assertGreaterEqual(count, 1)
+                self.assertTrue(payload['verified'])
+
+    def test_orientation_bounds_and_malformed_filters_are_validated(self):
+        _check_want({'edge_flips': 'exact:11', 'corner_twists': 'exact:7'})
+        for key, bad in (('edge_flips', 'exact:12'), ('corner_twists', 'exact:8'),
+                         ('edge_flips', 'exact:-1'), ('edge_flips', 'exact:3.5'),
+                         ('edge_flips', 'exact:03'), ('edge_flips', 'min:nan'),
+                         ('edge_flips', True), ('edge_flips', 'any'), ('edge_cycles', 'exact:3')):
+            with self.subTest(key=key, value=bad), self.assertRaises(ValueError):
+                _check_want({key: bad})
+
+    def test_new_filters_combine_independently_and_respect_search_budget(self):
+        from unittest.mock import patch
+        import bld.api as api
+        want = {'edge_flips': 'min:1', 'corner_twists': 0}
+        payload = build_payload(None, 1, 1, want)
+        count = counts_of(payload['scramble'])
+        self.assertGreaterEqual(count['edge_flips'], 1)
+        self.assertEqual(count['corner_twists'], 0)
+        with patch.object(api, 'MAX_TRIES', 1):
+            with self.assertRaisesRegex(ValueError, 'loosen'):
+                build_payload(None, 1, 1, {'edge_flips': 'exact:11', 'corner_twists': 'exact:7'})
+
+
+    def test_api_parses_explicit_orientation_counts(self):
+        import bld.api as api
+        query = {'seed': '1', 'edge_flips': 'exact:3', 'corner_twists': '0'}
+        result = api.API['/api/cube'](lambda key, default='': query.get(key, default))
+        self.assertEqual(piece_counts(solve(apply_alg(solved_state(), result['scramble'])))['edge_flips'], 3)
+        self.assertEqual(piece_counts(solve(apply_alg(solved_state(), result['scramble'])))['corner_twists'], 0)
+        # Memo training uses the same level parser.
+        query = {'seed': '1', 'edge_flips': 'min:1'}
+        result = api.API['/api/memo-cube'](lambda key, default='': query.get(key, default))
+        self.assertGreaterEqual(piece_counts(solve(apply_alg(solved_state(), result['scramble'])))['edge_flips'], 1)
 
 
 if __name__ == "__main__":

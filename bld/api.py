@@ -37,7 +37,8 @@ UNREACHABLE = ("this cube cannot be solved: a single edge is flipped, a single c
                "or two pieces are swapped. Check the colours you painted")
 
 
-MAX_COUNT = 3          # a wanted count of 3 means "3 or more"
+MAX_COUNT = 3          # legacy numeric 3 means "3 or more"
+ORIENTATION_LIMITS = {"edge_flips": 11, "corner_twists": 7}  # buffer pieces are not separate flip cycles
 MAX_SEARCH_SECONDS = 2.0
 MAX_TRIES = 4000       # random scrambles tried for the wanted counts (about two seconds at the most)
 WANT_KEYS = ("edge_cycles", "edge_flips", "corner_cycles", "corner_twists")
@@ -52,16 +53,36 @@ def piece_counts(solution):
             "corner_cycles": count(solution.corner_groups, "cycle"), "corner_twists": count(solution.corner_groups, "flip")}
 
 
+def _count_bounds(key, value):
+    """Legacy integers retain their meaning; exact/min counts extend orientation filters."""
+    if value is None:
+        return 0, None
+    if type(value) is int and 0 <= value <= MAX_COUNT:
+        return value, None if value == MAX_COUNT else value
+    if isinstance(value, str) and key in ORIENTATION_LIMITS:
+        mode, sep, text = value.partition(":")
+        if sep and mode in ("exact", "min") and text.isascii() and text.isdecimal() and len(text) <= 2:
+            number = int(text)
+            if str(number) == text and 0 <= number <= ORIENTATION_LIMITS[key]:
+                return number, number if mode == "exact" else None
+    if key in ORIENTATION_LIMITS:
+        raise ValueError(f"{key} must be an exact/min count between 0 and {ORIENTATION_LIMITS[key]}, or a legacy count 0–3")
+    raise ValueError(f"{key} must be between 0 and {MAX_COUNT}")
+
+
 def _fits(counts, want):
-    return all(n is None or counts[key] == n or (n == MAX_COUNT and counts[key] > n) for key, n in want.items())
+    for key, value in want.items():
+        low, high = _count_bounds(key, value)
+        if counts[key] < low or (high is not None and counts[key] > high):
+            return False
+    return True
 
 
 def _check_want(want):
-    for key, n in want.items():
+    for key, value in want.items():
         if key not in WANT_KEYS:
             raise ValueError(f"unknown setting {key!r}")
-        if n is not None and not 0 <= n <= MAX_COUNT:
-            raise ValueError(f"{key} must be between 0 and {MAX_COUNT}")
+        _count_bounds(key, value)
 
 
 def wanted_scramble(want, rng, parity=DEFAULT_PARITY):
@@ -79,7 +100,7 @@ def wanted_scramble(want, rng, parity=DEFAULT_PARITY):
 
 def build_payload(scramble=None, seed=None, parity=DEFAULT_PARITY, want=None, *, inspection_only=False):
     """Everything the page needs for one scramble.  Raises ValueError on bad input.
-    ``want`` ({setting: count or None}) only applies to a random scramble (none given): see ``wanted_scramble``."""
+    ``want`` ({setting: count, "exact:N", "min:N", or None}) only applies to a random scramble (none given): see ``wanted_scramble``."""
     _check_parity(parity)
     want = {k: n for k, n in (want or {}).items() if n is not None}
     _check_want(want)
@@ -245,7 +266,10 @@ def _api_demo(first):
 
 def _api_cube(first, *, inspection_only=False):
     seed = first("seed")
-    want = {key: int(first(key)) if first(key) else None for key in WANT_KEYS}
+    def count(key):
+        raw = first(key)
+        return raw if isinstance(raw, str) and ":" in raw else int(raw) if raw else None
+    want = {key: count(key) for key in WANT_KEYS}
     return build_payload(first("scramble", None), int(seed) if seed else None,
                          int(first("parity", DEFAULT_PARITY)), want, inspection_only=inspection_only)
 

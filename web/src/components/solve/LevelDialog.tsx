@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { ANY_LEVEL, isAnyLevel, MODE_LABEL, type Counts, type Level, type Mode } from '../../lib/level';
+import { ANY_LEVEL, isAnyLevel, MODE_LABEL, orientationOptions, type OrientationKey, type Counts, type Level, type Mode } from '../../lib/level';
 import { Button } from '../ui/Button';
 import { Segmented, type SegOption } from '../ui/Segmented';
 
@@ -20,11 +20,11 @@ const COUNTS: readonly SegOption<string>[] = [
 const GROUPS: readonly { title: string; rows: readonly { key: keyof Counts; label: string; hint: string }[] }[] = [
   { title: 'Edges', rows: [
     { key: 'edgeCycles', label: 'Cycles', hint: 'Edge cycles started after the loop through the buffer' },
-    { key: 'edgeFlips', label: 'Flipped', hint: 'Edges that are in place but flipped' },
+    { key: 'edgeFlips', label: 'Flipped edges', hint: 'Edges that are in place but flipped' },
   ] },
   { title: 'Corners', rows: [
     { key: 'cornerCycles', label: 'Cycles', hint: 'Corner cycles started after the loop through the buffer' },
-    { key: 'cornerTwists', label: 'Twisted', hint: 'Corners that are in place but twisted' },
+    { key: 'cornerTwists', label: 'Twisted corners', hint: 'Corners that are in place but twisted' },
   ] },
 ];
 
@@ -64,11 +64,21 @@ export function LevelDialog({ level, onChange, onDraw, onClose }: Props) {
                 {g.rows.map(r => (
                   <div key={r.key} className="flex items-center justify-between gap-3">
                     <span id={`level-${r.key}`} title={r.hint} className="text-[12.5px] text-ink-2">{r.label}</span>
-                    <Segmented options={COUNTS} value={level[r.key]} onChange={v => onChange({ ...level, [r.key]: v })} labelledBy={`level-${r.key}`} />
+                    {r.key === 'edgeFlips' || r.key === 'cornerTwists' ? (
+                      <select aria-labelledby={`level-${r.key}`} value={level[r.key]}
+                              onChange={e => onChange({ ...level, [r.key]: e.target.value })}
+                              className="h-9 w-[180px] flex-none rounded border border-line bg-sunk px-2 font-mono text-[12px] text-ink touch:h-10">
+                        {orientationOptions(r.key as OrientationKey).map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                      </select>
+                    ) : <Segmented options={COUNTS} value={level[r.key]} onChange={v => onChange({ ...level, [r.key]: v })} labelledBy={`level-${r.key}`} />}
                   </div>
                 ))}
               </div>
             ))}
+            <p className="m-0 text-[12px] leading-[1.5] text-ink-3">
+              Flipped edges and twisted corners count pieces already in their correct place, excluding the buffer.
+              Choose none, at least one, or an exact count independently for each. High counts are rare and may not be found within the search limit.
+            </p>
           </>
         ) : <p className="m-0 text-[12.5px] leading-[1.55] text-ink-2">{ABOUT[level.mode]}</p>}
         <p className="m-0 text-[12px] leading-[1.5] text-ink-3">Random scrambles are tried until one fits, so very strict settings can take a moment or may not be found.</p>
